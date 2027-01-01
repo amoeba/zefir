@@ -206,6 +206,9 @@ release build there takes many minutes. Dokku pulls the image and runs it:
 ssh znc.treestats.net 'dokku git:from-image zefir ghcr.io/amoeba/zefir:latest'
 ```
 
+Each image is also tagged with its short commit SHA, so a deploy can pin one commit:
+`ghcr.io/amoeba/zefir:f755455`.
+
 `dokku git:from-image` fetches the image, tags it for the app and deploys it. The package
 is public, so the VPS needs no registry login. The image is multi-stage, with the release
 binary built against musl and copied into a distroless static runtime image.
