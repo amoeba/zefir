@@ -8,7 +8,7 @@ import { once } from 'node:events';
 
 export const DEFAULTS = {
   site: 'https://zefir.treestats.net',
-  handle: 'zefir-e2e.pds.treestats.net',
+  handle: 'drudge.pds.treestats.net',
   server: 'server.treestats.net',
   account: 'zefir-e2e',
 };

@@ -20,9 +20,11 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       ZEFIR_E2E_PASSWORD: ${{ secrets.ZEFIR_E2E_PASSWORD }}
-      # Optional repository variables override the script's defaults.
+      # Optional repository variables override the script's defaults. The test account is
+      # drudge.pds.treestats.net (DID did:plc:cmmrmkuarp5krum2ykk2q5j6); the handle field
+      # also accepts a DID.
       ZEFIR_SITE: ${{ vars.ZEFIR_SITE }}
-      ZEFIR_E2E_HANDLE: ${{ vars.ZEFIR_E2E_HANDLE }}
+      ZEFIR_E2E_HANDLE: ${{ vars.ZEFIR_E2E_HANDLE || 'drudge.pds.treestats.net' }}
       ZEFIR_E2E_SERVER: ${{ vars.ZEFIR_E2E_SERVER }}
       ZEFIR_E2E_ACCOUNT: ${{ vars.ZEFIR_E2E_ACCOUNT }}
     steps:

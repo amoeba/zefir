@@ -86,7 +86,7 @@ test('config comes from the environment with sane defaults', () => {
   });
   assert.deepEqual(config, {
     site: 'https://zefir.treestats.net',
-    handle: 'zefir-e2e.pds.treestats.net',
+    handle: 'drudge.pds.treestats.net',
     password: 'pw',
     server: 'server.treestats.net',
     account: 'zefir-e2e',
@@ -108,8 +108,8 @@ test('config comes from the environment with sane defaults', () => {
 
 test('the identifier may be a handle or a DID, and is trimmed', () => {
   const base = { ZEFIR_E2E_PASSWORD: 'pw', TEST_CLIENT: '/bin/test-client' };
-  const did = configFromEnv({ ...base, ZEFIR_E2E_HANDLE: ' did:plc:fg3cijclxy5cuwtrwkvp5xpc ' });
-  assert.equal(did.handle, 'did:plc:fg3cijclxy5cuwtrwkvp5xpc');
+  const did = configFromEnv({ ...base, ZEFIR_E2E_HANDLE: ' did:plc:cmmrmkuarp5krum2ykk2q5j6 ' });
+  assert.equal(did.handle, 'did:plc:cmmrmkuarp5krum2ykk2q5j6');
   assert.throws(
     () => configFromEnv({ ...base, ZEFIR_E2E_HANDLE: 'two words' }),
     /ZEFIR_E2E_HANDLE/,
