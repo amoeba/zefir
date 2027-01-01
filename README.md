@@ -195,6 +195,14 @@ To change the text, sign in to that account and replace the record. Providers ca
 for a while. If a provider can't look it up, the service asks for the same permissions one by one,
 and the screen has the provider's own words for them.
 
+## Testing
+
+[`e2e/`](e2e) has a live end-to-end login test: it signs a dedicated test account in through
+the deployed site and a real provider, gets a ticket for the test server, and logs in with
+`gromnie-server-test-client`. It runs daily in GitHub Actions and needs one secret,
+`ZEFIR_E2E_PASSWORD`. See [docs/e2e.md](docs/e2e.md) for what it covers, how to run it
+locally, and how to rotate the test account's password.
+
 ## Deploy
 
 GitHub Actions builds the Docker image from the `Dockerfile` and pushes it to
