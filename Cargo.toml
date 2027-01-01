@@ -18,8 +18,8 @@ atproto-space-client = "0.15"
 axum = "0.8"
 base64ct = { version = "1.8", features = ["alloc"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
-gromnie-server-core = { git = "https://github.com/amoeba/gromnie", rev = "f82dbcbf719e1d5a19ab68ba76da90fabc908bcd" }
-gromnie-server-sheets = { git = "https://github.com/amoeba/gromnie", rev = "f82dbcbf719e1d5a19ab68ba76da90fabc908bcd" }
+gromnie-server-core = { git = "https://github.com/amoeba/gromnie", rev = "f3d94547c01169be63caff68add6b37e5e68cc28" }
+gromnie-server-sheets = { git = "https://github.com/amoeba/gromnie", rev = "f3d94547c01169be63caff68add6b37e5e68cc28" }
 rand = "0.10"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

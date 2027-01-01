@@ -686,7 +686,7 @@ async fn the_servers_have_did_documents() {
     let document: Value = serde_json::from_str(&document.body).unwrap();
     assert_eq!(document["id"], HERE);
     let method = &document["verificationMethod"][0];
-    assert_eq!(method["id"], format!("{HERE}#ac"));
+    assert_eq!(method["id"], format!("{HERE}#zefir"));
     let public = key.public().unwrap().to_string();
     assert_eq!(method["publicKeyMultibase"], public);
     let missing = get(&service, "/servers/there/did.json", "").await;

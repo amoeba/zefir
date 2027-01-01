@@ -187,16 +187,13 @@ and what exactly it allows, are a
 Anyone can look it up, starting from a DNS record:
 
 1. The TXT record of `_lexicon.zefir.treestats.net` has the DID of an account,
-   `ac-lexicon.pds.treestats.net`, which is only for this.
+   `lexicon.treestats.net`, which is only for this.
 2. That account has the set as a public record, of the type `com.atproto.lexicon.schema`:
    `at://did:plc:ug7f57scdl77pqb36iu6tpd3/com.atproto.lexicon.schema/net.treestats.zefir.authCharacters`.
 
-The record for `net.treestats.zefir.authCharacters` still has to be published under that account
-(a one-time step, done by hand). Until it is, providers can't look the set up, and the service asks
-for the same permissions one by one, and the screen has the provider's own words for them.
-
 To change the text, sign in to that account and replace the record. Providers can keep the old one
-for a while.
+for a while. If a provider can't look it up, the service asks for the same permissions one by one,
+and the screen has the provider's own words for them.
 
 ## Deploy
 

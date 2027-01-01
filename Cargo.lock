@@ -1067,7 +1067,7 @@ dependencies = [
 [[package]]
 name = "gromnie-server-core"
 version = "0.1.0"
-source = "git+https://github.com/amoeba/gromnie?rev=f82dbcbf719e1d5a19ab68ba76da90fabc908bcd#f82dbcbf719e1d5a19ab68ba76da90fabc908bcd"
+source = "git+https://github.com/amoeba/gromnie?rev=f3d94547c01169be63caff68add6b37e5e68cc28#f3d94547c01169be63caff68add6b37e5e68cc28"
 dependencies = [
  "argon2",
  "asheron-rs",
@@ -1081,7 +1081,7 @@ dependencies = [
 [[package]]
 name = "gromnie-server-sheets"
 version = "0.1.0"
-source = "git+https://github.com/amoeba/gromnie?rev=f82dbcbf719e1d5a19ab68ba76da90fabc908bcd#f82dbcbf719e1d5a19ab68ba76da90fabc908bcd"
+source = "git+https://github.com/amoeba/gromnie?rev=f3d94547c01169be63caff68add6b37e5e68cc28#f3d94547c01169be63caff68add6b37e5e68cc28"
 dependencies = [
  "anyhow",
  "async-trait",
