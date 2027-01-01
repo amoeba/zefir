@@ -1,9 +1,10 @@
-# Sign-in service
+# Zefir
 
-Players sign in with their AT Protocol identity, such as a Bluesky account, and their launcher
-gets a [login ticket](../../docs/server/experiments.md#signed-tickets) for a game server. One
-service works for many servers. It runs at <https://ac.treestats.net>, and has its own
-workspace and lock file, so gromnie's build and tests don't include it.
+Zefir is the sign-in service for [gromnie](https://github.com/amoeba/gromnie). Players sign in
+with their AT Protocol identity, such as a Bluesky account, and their launcher gets a
+[login ticket](https://github.com/amoeba/gromnie/blob/main/docs/server/experiments.md#signed-tickets)
+for a game server. One service works for many servers. It runs at <https://zefir.treestats.net>,
+as a standalone repository with its own lock file.
 
 ```bash
 alembic account login                               # once, in the browser
@@ -11,7 +12,7 @@ alembic account create server.treestats.net me
 alembic launch --server server.treestats.net --account me
 ```
 
-That's our [test server](../game-server). To let others play on yours, [list it](#servers). For one
+That's our [test server](https://github.com/amoeba/gromnie/tree/main/experiments/game-server). To let others play on yours, [list it](#servers). For one
 that only you use, on your own computer, use `localhost`, and start it with the public key from the
 site:
 
@@ -80,7 +81,7 @@ scripts, `gromnie-server setup --help` lists the options that answer the questio
 forget everything when it stops, use `setup --in-memory yes`.
 
 What identifies a server is its key, and the site gives it a DID, such as
-`did:web:ac.treestats.net:servers:k3v9x2m7q4w8p5ta`. That never changes. The name does if its
+`did:web:zefir.treestats.net:servers:k3v9x2m7q4w8p5ta`. That never changes. The name does if its
 operator wants, and is only for people to read. Tickets for the server have the DID in them, and so
 do the sheets that it sends.
 
@@ -100,7 +101,7 @@ The site doesn't check who runs a server, or what it does. If an operator loses 
 register again, as a new server.
 
 `setup` sends `POST /servers`, which takes a
-[registration](../../crates/gromnie-server-sheets/src/registration.rs): the
+[registration](https://github.com/amoeba/gromnie/blob/main/crates/gromnie-server-sheets/src/registration.rs): the
 name, address and time, signed with the key. It returns `{"did", "ticket_key", "page"}`, or
 `{"error"}` with what to tell the operator. To change the name or address, send another one with the
 same key. The site only asks the server again if the address is new. It has to be a public IPv4
@@ -109,7 +110,7 @@ address, or a name for one. To try this on one computer, set `ALLOW_PRIVATE_SERV
 To take a server off the list, remove it by the last part of its DID:
 
 ```bash
-docker exec ac-sign-in.web.1 /gromnie-sign-in remove-server ID
+docker exec zefir.web.1 /zefir remove-server ID
 ```
 
 Nothing stops it from registering again.
@@ -130,7 +131,7 @@ Players choose that for each character, and for new ones, at `/account`:
 - **Public**, the default: the record is in their public repository. It's shown at
   `/servers/ID/characters/NAME`.
 - **Private**: it's in a [space](https://atproto.com/specs/space) of theirs, with the type
-  `net.treestats.ac.private`. Only they can see it at `/account`. It isn't encrypted: the
+  `net.treestats.zefir.private`. Only they can see it at `/account`. It isn't encrypted: the
   operators of their provider, of the game server and of this service can read it.
 - **Not uploaded**: the service only keeps the name, so that they can choose something else later.
 
@@ -163,7 +164,7 @@ then have a button to hide it. `/moderation` lists what's hidden, and can show i
 moderators are in `MODERATORS`, with commas between them:
 
 ```bash
-dokku config:set ac-sign-in MODERATORS=did:plc:...
+dokku config:set zefir MODERATORS=did:plc:...
 ```
 
 It only takes DIDs, since a handle can go to someone else. The start page shows the DID of whoever is
@@ -182,39 +183,46 @@ characters.
 
 Players' providers ask them if this service can write their characters. The title and text there,
 and what exactly it allows, are a
-[permission set](https://atproto.com/guides/permission-sets), `net.treestats.ac.authCharacters`.
+[permission set](https://atproto.com/guides/permission-sets), `net.treestats.zefir.authCharacters`.
 Anyone can look it up, starting from a DNS record:
 
-1. The TXT record of `_lexicon.ac.treestats.net` has the DID of an account,
+1. The TXT record of `_lexicon.zefir.treestats.net` has the DID of an account,
    `ac-lexicon.pds.treestats.net`, which is only for this.
 2. That account has the set as a public record, of the type `com.atproto.lexicon.schema`:
-   `at://did:plc:ug7f57scdl77pqb36iu6tpd3/com.atproto.lexicon.schema/net.treestats.ac.authCharacters`.
+   `at://did:plc:ug7f57scdl77pqb36iu6tpd3/com.atproto.lexicon.schema/net.treestats.zefir.authCharacters`.
+
+The record for `net.treestats.zefir.authCharacters` still has to be published under that account
+(a one-time step, done by hand). Until it is, providers can't look the set up, and the service asks
+for the same permissions one by one, and the screen has the provider's own words for them.
 
 To change the text, sign in to that account and replace the record. Providers can keep the old one
-for a while. If a provider can't look it up, the service asks for the same permissions one by one,
-and the screen has the provider's own words for them.
+for a while.
 
 ## Deploy
 
-The VPS has too little memory to build it, so `deploy.sh` does that on your computer. It needs
-[`cargo-zigbuild`](https://github.com/rust-cross/cargo-zigbuild) and the target
-`x86_64-unknown-linux-musl`:
+Dokku builds the Docker image from the `Dockerfile` on the VPS, and runs it. Add the remote
+once, then push `main` to deploy:
 
 ```bash
-./deploy.sh znc.treestats.net
+git remote add dokku dokku@znc.treestats.net:zefir
+git push dokku main
 ```
+
+The build runs on the VPS, which has little memory, so the `Dockerfile` limits `cargo` to two
+jobs (`CARGO_BUILD_JOBS=2`). The image is multi-stage, with the release binary built against
+musl and copied into a distroless static runtime image.
 
 The Dokku app was set up once, like this:
 
 ```bash
-dokku apps:create ac-sign-in
-dokku domains:set ac-sign-in ac.treestats.net
-dokku storage:ensure-directory --chown herokuish ac-sign-in
-dokku storage:mount ac-sign-in /var/lib/dokku/data/storage/ac-sign-in:/data
-dokku config:set --no-restart ac-sign-in PUBLIC_HOST=ac.treestats.net DATA_DIR=/data
-dokku resource:limit --memory 128m ac-sign-in
-dokku ports:set ac-sign-in http:80:5000
-dokku letsencrypt:enable ac-sign-in    # after the first deploy
+dokku apps:create zefir
+dokku domains:set zefir zefir.treestats.net
+dokku storage:ensure-directory --chown herokuish zefir
+dokku storage:mount zefir /var/lib/dokku/data/storage/zefir:/data
+dokku config:set --no-restart zefir PUBLIC_HOST=zefir.treestats.net DATA_DIR=/data
+dokku resource:limit --memory 128m zefir
+dokku ports:set zefir http:80:5000
+dokku letsencrypt:enable zefir    # after the first deploy
 ```
 
 **The private keys** are in `keys.json` in that folder, and nowhere else. The service made them

@@ -1067,6 +1067,7 @@ dependencies = [
 [[package]]
 name = "gromnie-server-core"
 version = "0.1.0"
+source = "git+https://github.com/amoeba/gromnie?rev=f82dbcbf719e1d5a19ab68ba76da90fabc908bcd#f82dbcbf719e1d5a19ab68ba76da90fabc908bcd"
 dependencies = [
  "argon2",
  "asheron-rs",
@@ -1080,6 +1081,7 @@ dependencies = [
 [[package]]
 name = "gromnie-server-sheets"
 version = "0.1.0"
+source = "git+https://github.com/amoeba/gromnie?rev=f82dbcbf719e1d5a19ab68ba76da90fabc908bcd#f82dbcbf719e1d5a19ab68ba76da90fabc908bcd"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1089,32 +1091,6 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
-]
-
-[[package]]
-name = "gromnie-sign-in"
-version = "0.0.0"
-dependencies = [
- "anyhow",
- "atproto-client",
- "atproto-identity",
- "atproto-oauth",
- "atproto-space",
- "atproto-space-client",
- "axum",
- "base64ct",
- "chrono",
- "gromnie-server-core",
- "gromnie-server-sheets",
- "http-body-util",
- "rand",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tokio",
- "tower",
- "url",
 ]
 
 [[package]]
@@ -3395,6 +3371,32 @@ dependencies = [
  "quote",
  "syn 3.0.12",
  "synstructure",
+]
+
+[[package]]
+name = "zefir"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "atproto-client",
+ "atproto-identity",
+ "atproto-oauth",
+ "atproto-space",
+ "atproto-space-client",
+ "axum",
+ "base64ct",
+ "chrono",
+ "gromnie-server-core",
+ "gromnie-server-sheets",
+ "http-body-util",
+ "rand",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+ "tower",
+ "url",
 ]
 
 [[package]]

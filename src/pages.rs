@@ -299,7 +299,7 @@ pub fn home(servers: &[(Server, Numbers)], key: &str, visitor: Option<&Visitor>)
          <code>--ticket-key</code>:</p>\n<p><code>{key}</code></p>\n\
          <p>This is an experiment. It can change or disappear at any time.</p>"
     );
-    page("Asheron's Call sign-in", &body)
+    page("Zefir — Asheron's Call sign-in", &body)
 }
 
 fn server_name<'a>(servers: &'a [Server], id: &'a str) -> &'a str {

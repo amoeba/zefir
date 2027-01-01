@@ -40,15 +40,15 @@ use crate::characters::Place;
 const SCOPE: &str = "atproto";
 /// Also to write their character records, and nothing else: `PUBLISH` and `PRIVATE`, but with a
 /// text of ours that says what it's for. Providers look that up, see the README.
-const CHARACTERS: &str = "include:net.treestats.ac.authCharacters";
+const CHARACTERS: &str = "include:net.treestats.zefir.authCharacters";
 /// To write public ones.
-const PUBLISH: &str = "repo:net.treestats.ac.character";
+const PUBLISH: &str = "repo:net.treestats.zefir.character";
 /// The same in a space of theirs, which this can create. Providers that don't have spaces
 /// leave this out of what they grant.
 const PRIVATE: &str =
-    "space:net.treestats.ac.private?collection=net.treestats.ac.character&manage=create";
+    "space:net.treestats.zefir.private?collection=net.treestats.zefir.character&manage=create";
 /// The type of that space, and which one of that type it is.
-const SPACE: (&str, &str) = ("net.treestats.ac.private", "self");
+const SPACE: (&str, &str) = ("net.treestats.zefir.private", "self");
 /// All that a provider answers about a record in a space.
 const SPACE_LIMITS: SpaceLimits = SpaceLimits {
     timeout: Duration::from_secs(10),
@@ -238,7 +238,7 @@ impl Atproto {
         let home = client.client_id.trim_end_matches("client-metadata.json");
         Ok(json!({
             "client_id": client.client_id,
-            "client_name": "Asheron's Call sign-in",
+            "client_name": "Zefir — Asheron's Call sign-in",
             "client_uri": home,
             "application_type": "web",
             "redirect_uris": [client.redirect_uri],
@@ -529,6 +529,17 @@ mod tests {
     use tokio::net::TcpListener;
 
     use super::*;
+
+    #[test]
+    fn the_names_zefir_asks_for_are_ours() {
+        assert_eq!(CHARACTERS, "include:net.treestats.zefir.authCharacters");
+        assert_eq!(PUBLISH, "repo:net.treestats.zefir.character");
+        assert_eq!(
+            PRIVATE,
+            "space:net.treestats.zefir.private?collection=net.treestats.zefir.character&manage=create"
+        );
+        assert_eq!(SPACE, ("net.treestats.zefir.private", "self"));
+    }
 
     #[test]
     fn little_of_a_provider_is_kept() {

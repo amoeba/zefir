@@ -1,7 +1,8 @@
 use std::{env, path::PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
-use gromnie_sign_in::{
+use tokio::{net::TcpListener, signal::unix, sync::Semaphore};
+use zefir::{
     App,
     characters::Characters,
     keys::Keys,
@@ -13,7 +14,6 @@ use gromnie_sign_in::{
     servers::{self, Servers},
     sessions::Sessions,
 };
-use tokio::{net::TcpListener, signal::unix, sync::Semaphore};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -32,7 +32,7 @@ async fn main() -> Result<()> {
             println!("removed {id}");
             return Ok(());
         }
-        _ => bail!("usage: gromnie-sign-in [remove-server ID]"),
+        _ => bail!("usage: zefir [remove-server ID]"),
     }
 
     let keys = Keys::open(&data.join("keys.json"))?;
