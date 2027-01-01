@@ -89,3 +89,47 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=zefir
           cache-to: type=gha,mode=max,scope=zefir
+
+  # Deploys the image the `docker` job just pushed, by the tag of this commit, so what
+  # runs on the VPS is exactly this commit's build. Pushes to main and manual runs on main
+  # both deploy.
+  deploy:
+    name: Deploy
+    needs: [docker]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Deploys wait for each other and none is cancelled: a `git:from-image` that is
+    # killed halfway can leave the app locked. No workflow-level concurrency, so a new
+    # push can never cancel a running deploy either.
+    concurrency:
+      group: deploy-zefir
+      cancel-in-progress: false
+    steps:
+      - name: Set the image tag
+        id: image
+        run: echo "short_sha=${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      # The key's public half is in /home/dokku/.ssh/authorized_keys on the VPS; its
+      # comment there is `github-actions-zefir`. Never interpolated into the script.
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+          DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s %s\n' "$DOKKU_HOST" \
+            'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBrzc/r7FTqYMeuVEwsFHTEaK8gRbQYmLwralfgTTDhm' \
+            > ~/.ssh/known_hosts
+
+      # The VPS doesn't build; Dokku pulls the image. The `dokku` user's key has Dokku's
+      # standard forced command, so the command starts with `git:from-image`.
+      - name: Deploy with Dokku
+        env:
+          DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
+          SHORT_SHA: ${{ steps.image.outputs.short_sha }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            dokku@"$DOKKU_HOST" git:from-image zefir "ghcr.io/amoeba/zefir:${SHORT_SHA}"

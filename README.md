@@ -208,14 +208,26 @@ locally, and how to rotate the test account's password.
 GitHub Actions builds the Docker image from the `Dockerfile` and pushes it to
 `ghcr.io/amoeba/zefir:latest` on every push to `main` (the `Docker image` job in
 `.github/workflows/ci.yml`). The VPS doesn't build it: it has little memory, and a Rust
-release build there takes many minutes. Dokku pulls the image and runs it:
+release build there takes many minutes. Dokku pulls the image and runs it.
+
+Once the image is pushed, the `Deploy` job in the same workflow deploys it over SSH, so a
+push to `main` goes out by itself. It names the image by the commit's short SHA, such as
+`ghcr.io/amoeba/zefir:f755455`, not `:latest`, so what runs is exactly that commit's
+image. Every image is tagged both ways, so a deploy by hand can name either:
 
 ```bash
-ssh znc.treestats.net 'dokku git:from-image zefir ghcr.io/amoeba/zefir:latest'
+ssh dokku@znc.treestats.net git:from-image zefir ghcr.io/amoeba/zefir:latest
 ```
 
-Each image is also tagged with its short commit SHA, so a deploy can pin one commit:
-`ghcr.io/amoeba/zefir:f755455`.
+`dokku`'s SSH user has Dokku's forced command, so the remote command starts with
+`git:from-image`, without `dokku` in front.
+
+The `Deploy` job needs two repository secrets: `DOKKU_HOST` (`znc.treestats.net`) and
+`DOKKU_SSH_PRIVATE_KEY`, the private half of the ed25519 key whose comment is
+`github-actions-zefir` and whose public half is authorized in
+`/home/dokku/.ssh/authorized_keys` on `znc.treestats.net`. The job pins the host key in
+`known_hosts` instead of trusting it on first use, and its deploys run one at a time in
+the `deploy-zefir` concurrency group, which never cancels one in flight.
 
 `dokku git:from-image` fetches the image, tags it for the app and deploys it. The package
 is public, so the VPS needs no registry login. The image is multi-stage, with the release

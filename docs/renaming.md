@@ -53,8 +53,10 @@ fall back to asking for each permission separately with their own wording.
 - `README.md`: title, host, record types, Dokku app name (`docker exec <name>.web.1 /<name> remove-server ID`),
   permission-set section. Rename the GitHub repo if you want the URL to match.
 
-`.github/workflows/ci.yml` needs no name: the image is
-`ghcr.io/<owner>/<repo>:latest`, so it follows the repo name. The VPS pulls that image
+`.github/workflows/ci.yml` builds `ghcr.io/<owner>/<repo>:latest` and the commit's
+short-SHA tag, so the image follows the repo name, but the `Deploy` job still names the
+Dokku app `zefir` and the image `ghcr.io/amoeba/zefir` by hand: change both to `<name>`
+and `<repo>` when renaming. The VPS pulls that image
 (`dokku git:from-image <name> ghcr.io/amoeba/<repo>:latest`), and the package must be
 public (GitHub → Packages → the package → visibility) or the VPS needs a registry login.
 Pushing to the old repo name's package leaves the old `:latest` behind; Dokku keeps
@@ -103,8 +105,14 @@ Actions and published as `ghcr.io/amoeba/<repo>:latest` (public package), and Do
 pulls it — the VPS doesn't build:
 
 ```bash
-ssh znc.treestats.net 'dokku git:from-image <name> ghcr.io/amoeba/<repo>:latest'
+ssh dokku@znc.treestats.net git:from-image <name> ghcr.io/amoeba/<repo>:latest
 ```
+
+The `Deploy` job in `.github/workflows/ci.yml` runs the same command after each push to
+`main`, with the image's short-SHA tag, and names the Dokku app `zefir` and the image
+`ghcr.io/amoeba/zefir` explicitly (see section 3). `DOKKU_HOST` and
+`DOKKU_SSH_PRIVATE_KEY` stay as they are for a new app on the same host; the key's
+comment is `github-actions-zefir`.
 
 The one-time app setup is in [the README](../README.md#deploy) with `<name>` in place
 of `zefir`; `PUBLIC_HOST` must be `<name>.treestats.net`. Run

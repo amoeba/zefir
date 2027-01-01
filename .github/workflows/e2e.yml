@@ -8,6 +8,8 @@ on:
 permissions:
   contents: read
 
+# Tests the site that the `Deploy` job in ci.yml puts on the VPS. It runs daily, not right
+# after each deploy.
 concurrency:
   group: e2e-login
   cancel-in-progress: false
