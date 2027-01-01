@@ -53,7 +53,12 @@ fall back to asking for each permission separately with their own wording.
 - `README.md`: title, host, record types, Dokku app name (`docker exec <name>.web.1 /<name> remove-server ID`),
   permission-set section. Rename the GitHub repo if you want the URL to match.
 
-`.github/workflows/ci.yml` needs no name.
+`.github/workflows/ci.yml` needs no name: the image is
+`ghcr.io/<owner>/<repo>:latest`, so it follows the repo name. The VPS pulls that image
+(`dokku git:from-image <name> ghcr.io/amoeba/<repo>:latest`), and the package must be
+public (GitHub → Packages → the package → visibility) or the VPS needs a registry login.
+Pushing to the old repo name's package leaves the old `:latest` behind; Dokku keeps
+running whatever it last pulled until it pulls the new name.
 
 ## 4. Gromnie repo (`amoeba/gromnie`)
 
@@ -93,12 +98,12 @@ gromnie looks for `https://<name>.treestats.net` unless its config names another
 
 ## 6. Dokku app on `znc.treestats.net`
 
-Create the new app (the old one can stay as a backup) and point this repo's `dokku`
-remote at it:
+Create the new app (the old one can stay as a backup). The image is built by GitHub
+Actions and published as `ghcr.io/amoeba/<repo>:latest` (public package), and Dokku
+pulls it — the VPS doesn't build:
 
 ```bash
-git remote add dokku dokku@znc.treestats.net:<name>   # or: git remote set-url dokku ...
-git push dokku main
+ssh znc.treestats.net 'dokku git:from-image <name> ghcr.io/amoeba/<repo>:latest'
 ```
 
 The one-time app setup is in [the README](../README.md#deploy) with `<name>` in place

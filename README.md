@@ -197,17 +197,21 @@ and the screen has the provider's own words for them.
 
 ## Deploy
 
-Dokku builds the Docker image from the `Dockerfile` on the VPS, and runs it. Add the remote
-once, then push `main` to deploy:
+GitHub Actions builds the Docker image from the `Dockerfile` and pushes it to
+`ghcr.io/amoeba/zefir:latest` on every push to `main` (the `Docker image` job in
+`.github/workflows/ci.yml`). The VPS doesn't build it: it has little memory, and a Rust
+release build there takes many minutes. Dokku pulls the image and runs it:
 
 ```bash
-git remote add dokku dokku@znc.treestats.net:zefir
-git push dokku main
+ssh znc.treestats.net 'dokku git:from-image zefir ghcr.io/amoeba/zefir:latest'
 ```
 
-The build runs on the VPS, which has little memory, so the `Dockerfile` limits `cargo` to two
-jobs (`CARGO_BUILD_JOBS=2`). The image is multi-stage, with the release binary built against
-musl and copied into a distroless static runtime image.
+`dokku git:from-image` fetches the image, tags it for the app and deploys it. The package
+is public, so the VPS needs no registry login. The image is multi-stage, with the release
+binary built against musl and copied into a distroless static runtime image.
+
+The `Dockerfile` still limits `cargo` to two jobs (`CARGO_BUILD_JOBS=2`) so an image can
+also be built on a small machine.
 
 The Dokku app was set up once, like this:
 
