@@ -1,0 +1,104 @@
+name: E2E login
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-login
+  cancel-in-progress: false
+
+jobs:
+  live-login:
+    name: Live login
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+      ZEFIR_E2E_PASSWORD: ${{ secrets.ZEFIR_E2E_PASSWORD }}
+      # Optional repository variables override the script's defaults. The test account is
+      # drudge.pds.treestats.net (DID did:plc:cmmrmkuarp5krum2ykk2q5j6); the handle field
+      # also accepts a DID.
+      ZEFIR_SITE: ${{ vars.ZEFIR_SITE }}
+      ZEFIR_E2E_HANDLE: ${{ vars.ZEFIR_E2E_HANDLE || 'drudge.pds.treestats.net' }}
+      ZEFIR_E2E_SERVER: ${{ vars.ZEFIR_E2E_SERVER }}
+      ZEFIR_E2E_ACCOUNT: ${{ vars.ZEFIR_E2E_ACCOUNT }}
+    steps:
+      - name: Check that the test account's password is configured
+        if: ${{ env.ZEFIR_E2E_PASSWORD == '' }}
+        run: |
+          echo "::error::The ZEFIR_E2E_PASSWORD secret is not set. Add it under Settings > Secrets and variables > Actions; see docs/e2e.md."
+          exit 1
+
+      - name: Checkout Zefir
+        uses: actions/checkout@v7
+
+      - name: Checkout gromnie
+        uses: actions/checkout@v7
+        with:
+          repository: amoeba/gromnie
+          path: gromnie
+
+      - name: Install toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            gromnie/target
+          key: ${{ runner.os }}-cargo-gromnie-${{ hashFiles('gromnie/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-gromnie-
+
+      - name: Check the test client supports ticket login
+        run: |
+          if ! grep -rq 'LOGIN_ONLY' gromnie/crates/gromnie-server-test-client/src || \
+             ! grep -rq '"TICKET"' gromnie/crates/gromnie-server-test-client/src; then
+            echo "::error::gromnie's test client does not support TICKET and LOGIN_ONLY yet; merge the gromnie PR that adds them, then rerun."
+            exit 1
+          fi
+
+      - name: Build the gromnie test client
+        run: cargo build --release --manifest-path gromnie/Cargo.toml -p gromnie-server-test-client
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Run launcher helper tests
+        working-directory: e2e
+        run: npm run test:unit
+
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the live login test
+        working-directory: e2e
+        env:
+          TEST_CLIENT: ${{ github.workspace }}/gromnie/target/release/test-client
+        run: npm test
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure
+          path: e2e/artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
