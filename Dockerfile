@@ -20,7 +20,10 @@ RUN mkdir src && \
     rm -rf src
 
 COPY . .
-RUN cargo build --release --locked
+# The copied sources can be older than the placeholder's build, so touch them
+# to make Cargo build the real program.
+RUN find src -type f -exec touch {} + && \
+    cargo build --release --locked
 
 # Distroless static, and the owner of the folder with the keys, see the README.
 FROM gcr.io/distroless/static-debian12
