@@ -4,7 +4,7 @@ Zefir is the sign-in service for [gromnie](https://github.com/amoeba/gromnie). P
 with their AT Protocol identity, such as a Bluesky account, and their launcher gets a
 [login ticket](https://github.com/amoeba/gromnie/blob/main/docs/server/experiments.md#signed-tickets)
 for a game server. One service works for many servers. It runs at <https://zefir.treestats.net>,
-as a standalone repository with its own lock file.
+as a standalone repository with its own lock file. If the name ever changes again, [docs/renaming.md](docs/renaming.md) lists everything that has to move with it.
 
 ```bash
 alembic account login                               # once, in the browser
