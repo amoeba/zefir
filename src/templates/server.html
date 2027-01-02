@@ -1,0 +1,11 @@
+<p><code>{{ host }}:{{ port }}</code></p>
+<p><small><code>{{ did }}</code></small></p>
+<p>{{ numbers }}</p>
+{% if has_heard %}<p>It last reported on {{ day }}.</p>
+{% endif %}<h2>Public characters</h2>
+{% if has_first %}<p>These are the first {{ first }}.</p>
+{% endif %}{% if rows %}<table>
+<tr><th>Name</th><th>Level</th></tr>
+{% for row in rows %}<tr><td><a href="{{ row.link }}">{{ row.name }}</a></td><td>{{ row.level }}</td></tr>
+{% endfor %}</table>{% else %}<p>None yet.</p>{% endif %}
+{{ hide }}<p><a href="/">All servers</a></p>

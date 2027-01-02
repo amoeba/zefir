@@ -1,0 +1,53 @@
+<div class="signin-strip">
+  <div class="signin-strip-icon" aria-hidden="true">
+    <span class="pixel-badge">Z</span>
+  </div>
+  {% if signed_in %}
+  <div class="signin-strip-copy">
+    <h2>You're signed in.</h2>
+    <p>{% if has_handle %}<b>{{ handle }}</b><br>{% endif %}<small><code>{{ did }}</code></small></p>
+    <form method="post" action="/account/sign-out"><a href="/account">{{ characters }}</a>{% if moderator %} <a href="/moderation">Moderation</a>{% endif %} <button class="win-button">Sign out</button></form>
+  </div>
+  {% else %}
+  <div class="signin-strip-copy">
+    <h2>You're not signed in.</h2>
+    <p>Your launcher will take you to the gate when you need a ticket. Or go there yourself with your handle.</p>
+  </div>
+  <a class="win-button primary" href="/sign-in">Sign in</a>
+  {% endif %}
+</div>
+
+<section id="servers" aria-labelledby="servers-heading">
+  <h2 class="section-kicker" id="servers-heading">Servers now online</h2>
+  <div class="feature-list">
+    {% for row in servers %}
+    <article class="feature">
+      <a class="feature-art {{ row.art_class }}" href="{{ row.link }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ row.art_src }}" alt="">
+      </a>
+      <div class="feature-copy">
+        <h3><a href="{{ row.link }}">{{ row.name }}</a></h3>
+        <p class="feature-meta"><span class="online-dot"></span> <code>{{ row.host }}:{{ row.port }}</code> &nbsp;·&nbsp; {{ row.numbers }}</p>
+        <p>{{ row.description }}</p>
+        <p class="feature-links"><a href="{{ row.link }}">Visit this server »</a></p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="operator-box" id="operators" aria-labelledby="operators-heading">
+  <div class="operator-art" aria-hidden="true">
+    <img src="/assets/zefir-gate.svg" alt="">
+  </div>
+  <div class="operator-copy">
+    <h2 id="operators-heading">Put your realm on the list.</h2>
+    <p>Anyone can list a <a href="https://github.com/amoeba/gromnie">gromnie-server</a>. Two commands and the gate knows your name. <code>gromnie-server setup</code> asks for everything, and then <code>gromnie-server run</code> starts it.</p>
+    <pre class="command-box"><code>gromnie-server setup
+gromnie-server run</code></pre>
+    <p>For a server that isn't listed, this public key is for its <code>--ticket-key</code>:</p>
+    <code class="key-line">{{ key }}</code>
+  </div>
+</section>
+
+<p class="experiment-note"><strong>Please note:</strong> Zefir is an experiment. It can change or disappear at any time.</p>

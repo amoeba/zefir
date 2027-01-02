@@ -1,0 +1,10 @@
+<p>To hide a character or a server, open its page and press the button at the end. It's only hidden from this site: a character's record stays in its player's account, and people can still play on a hidden server.</p>
+<h2>Characters</h2>
+{% if character_rows %}<table>
+{% for row in character_rows %}<tr><td>{% if row.has_name %}{{ row.name }}{% else %}<i>Not public anymore</i>{% endif %}<br><small>{{ row.about }}<br>Hidden by {{ row.by }}</small></td><td>{{ row.button }}</td></tr>
+{% endfor %}</table>{% else %}<p>None.</p>{% endif %}
+<h2>Servers</h2>
+{% if server_rows %}<table>
+{% for row in server_rows %}<tr><td>{{ row.name }}<br><small>{{ row.about }}<br>Hidden by {{ row.by }}</small></td><td>{{ row.button }}</td></tr>
+{% endfor %}</table>{% else %}<p>None.</p>{% endif %}
+<p><a href="/">Start page</a></p>

@@ -1,0 +1,23 @@
+<p>You're signed in as {{ who }}.</p>
+{% if unsaved %}<p class="error">Your provider didn't do all of that. Some records can still be where they were. Save once more to try again, or sign in again if this site isn't allowed to write them anymore.</p>
+{% endif %}{% if undeleted %}<p class="error">Your provider didn't delete all of it. Until it does, this site doesn't write new records. Press Delete everything again to try once more, or sign in again if this site isn't allowed to change your records anymore.</p>
+{% endif %}{% if writable %}<form method="post" action="/account">
+{% if none %}<p>None yet. They appear here after you play on a server that sends them, with an account that you log in to with this identity.</p>
+{% endif %}<table>
+{% for row in rows %}<tr><td>{% if row.has_link %}<a href="/account/characters/{{ row.key }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}<br><small>{{ row.server }}{% if row.waits %}, uploaded when you next play{% endif %}{% if row.hidden %}, hidden by a moderator{% endif %}</small></td><td><select name="{{ row.key }}" aria-label="{{ row.name }}">{% for option in row.options %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}{% if option.disabled %} disabled{% endif %}>{{ option.label }}</option>{% endfor %}</select></td></tr>
+{% endfor %}<tr><td>New characters</td><td><select name="new" aria-label="New characters">{% for option in new_options %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}{% if option.disabled %} disabled{% endif %}>{{ option.label }}</option>{% endfor %}</select></td></tr>
+</table>
+<p><button>Save</button></p>
+</form>
+{% endif %}{% if missing %}<p>Your provider didn't let this site store anything private. Not all of them can yet. Characters that you made private before aren't uploaded.</p>
+{% endif %}{% if not_writable %}<p>This site doesn't keep your characters. If you want that, <a href="/sign-in">sign in again</a> with the tick. Records that it wrote before can still be at your provider. It deletes them if you sign in with the tick, and then choose to delete everything.</p>
+{% endif %}{% if left %}<p>Some private records are still at your provider, and this site isn't allowed to change them. To move or delete them, <a href="/sign-in">sign in again</a> and allow it to use your spaces.</p>
+{% endif %}{% if writable %}<p><b>Public:</b> the sheet is in your public repository and on this site. Everyone can see that the character is yours, and roughly when you last played.</p>
+<p><b>Private:</b> the sheet is in a space of yours that others can't read. It isn't encrypted: the operators of your provider, of the game server and of this site can still read it.</p>
+<p><b>Not uploaded:</b> this site keeps the name, so that you can change your mind, and no sheet.</p>
+<p>If a character isn't public anymore, this site deletes its public record. Others can have copied it before.</p>
+<h2>Stop</h2>
+<form method="post" action="/account/delete"><p>This deletes all records that this site wrote for you, and it can't write any more. If you allow it again later, nothing is uploaded until you choose that here.</p>
+<p><button>Delete everything</button></p></form>
+{% endif %}<form method="post" action="/account/sign-out"><button>Sign out</button></form>
+<p><a href="/">Start page</a></p>

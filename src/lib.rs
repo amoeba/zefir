@@ -27,6 +27,7 @@ mod reach;
 pub mod registering;
 pub mod servers;
 pub mod sessions;
+mod template;
 
 use std::{collections::HashSet, sync::Arc, time::SystemTime};
 
@@ -109,6 +110,11 @@ pub fn router<S: SignIn>(app: App<S>) -> Router {
         )
         .route("/client-metadata.json", get(metadata::<S>))
         .route("/typeahead.js", get(typeahead_js))
+        .route("/assets/zefir-gate.svg", get(zefir_gate))
+        .route("/assets/zefir-nobg.png", get(zefir_nobg))
+        .route("/assets/logo.png", get(logo_png))
+        .route("/assets/fonts/dm-mono-normal-400.woff2", get(font_400))
+        .route("/assets/fonts/dm-mono-normal-500.woff2", get(font_500))
         .route("/sign-in", get(ask).post(begin::<S>))
         .route("/callback", get(callback::<S>))
         .route(
@@ -144,7 +150,7 @@ async fn protect(mut response: Response) -> Response {
     for (name, value) in [
         (
             header::CONTENT_SECURITY_POLICY,
-            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'",
         ),
         (header::REFERRER_POLICY, "no-referrer"),
         (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
@@ -157,7 +163,7 @@ async fn protect(mut response: Response) -> Response {
         response.headers_mut().insert(
             header::CONTENT_SECURITY_POLICY,
             HeaderValue::from_static(
-                "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://typeahead.waow.tech; img-src https:; base-uri 'none'; frame-ancestors 'none'",
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://typeahead.waow.tech; img-src 'self' https:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'",
             ),
         );
     }
@@ -166,6 +172,40 @@ async fn protect(mut response: Response) -> Response {
 
 pub(crate) fn error(status: StatusCode, text: &str) -> Response {
     (status, Html(pages::error(text))).into_response()
+}
+
+/// A local image or font used by the page shell, listed in `pages::page.css`.
+fn local_asset(bytes: &'static [u8], content_type: &'static str) -> Response {
+    ([(header::CONTENT_TYPE, content_type)], bytes).into_response()
+}
+
+async fn zefir_gate() -> Response {
+    local_asset(
+        include_bytes!("assets/zefir-gate.svg"),
+        "image/svg+xml; charset=utf-8",
+    )
+}
+
+async fn zefir_nobg() -> Response {
+    local_asset(include_bytes!("assets/zefir-nobg.png"), "image/png")
+}
+
+async fn logo_png() -> Response {
+    local_asset(include_bytes!("assets/logo.png"), "image/png")
+}
+
+async fn font_400() -> Response {
+    local_asset(
+        include_bytes!("assets/fonts/dm-mono-normal-400.woff2"),
+        "font/woff2",
+    )
+}
+
+async fn font_500() -> Response {
+    local_asset(
+        include_bytes!("assets/fonts/dm-mono-normal-500.woff2"),
+        "font/woff2",
+    )
 }
 
 /// Handle suggestions for the sign-in form. They're optional; the form works without them.

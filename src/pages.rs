@@ -6,12 +6,14 @@ use gromnie_server_core::{
     sheets::{Sheet, Value},
     skills::Advancement,
 };
+use serde_json::json;
 use url::Url;
 
 use crate::{
     characters::{Character, Hidden, Place, Player},
     logins::{CODE_TIME, Request},
     servers::Server,
+    template::render,
 };
 
 /// For text and for attributes in double quotes.
@@ -30,74 +32,55 @@ fn escape(text: &str) -> String {
     escaped
 }
 
-/// `body` is HTML.
-fn page(title: &str, body: &str) -> String {
-    format!(
-        r#"<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<style>
-:root {{ color-scheme: light dark; }}
-body {{ font: 1rem/1.5 system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }}
-h1 {{ font-size: 1.5rem; }}
-label {{ display: block; font-weight: 600; }}
-input, button {{ font: inherit; padding: .5rem .75rem; box-sizing: border-box; }}
-select {{ font: inherit; }}
-input {{ width: 100%; margin: .25rem 0 1rem; }}
-input[type=checkbox] {{ width: auto; margin: 0 .5rem 0 0; }}
-label.box {{ font-weight: 400; margin: 0 0 1rem; }}
-.picker {{ position: relative; }}
-.suggestions {{ list-style: none; margin: -.75rem 0 1rem; padding: .25rem 0; border: 1px solid #8884; border-radius: .25rem; max-height: 16rem; overflow-y: auto; }}
-.suggestions li {{ display: flex; gap: .5rem; align-items: center; padding: .4rem .75rem; cursor: pointer; }}
-.suggestions li:hover, .suggestions li[aria-selected="true"] {{ background: #8882; }}
-.suggestion-avatar {{ display: grid; flex: 0 0 2rem; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; overflow: hidden; background: #8882; font-size: .875rem; font-weight: 600; }}
-.suggestion-avatar img {{ display: block; width: 100%; height: 100%; object-fit: cover; }}
-.suggestion-handle {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.suggestion-name {{ margin-left: auto; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-#handle-status {{ margin: -.5rem 0 1rem; opacity: .8; }}
-output {{ display: block; font: 700 2rem/1.5 ui-monospace, monospace; letter-spacing: .1em; }}
-code {{ overflow-wrap: anywhere; }}
-table {{ border-collapse: collapse; width: 100%; }}
-td {{ padding: .25rem 0; border-bottom: 1px solid #8884; }}
-th {{ text-align: left; }}
-td + td, th + th {{ text-align: right; }}
-.card {{ border: 1px solid #8884; border-radius: .5rem; padding: 0 1rem; }}
-.card form {{ display: flex; align-items: center; justify-content: space-between; margin: 1rem 0; }}
-.button {{ display: inline-block; padding: .5rem .75rem; border: 1px solid; border-radius: .25rem; text-decoration: none; }}
-.error {{ border-left: .25rem solid #c33; padding-left: .75rem; }}
-</style>
-</head>
-<body>
-<h1>{title}</h1>
-{body}
-</body>
-</html>
-"#
+/// `body` is HTML. The document shell and shared CSS live in `templates/`.
+fn page_with(title: &str, heading: &str, sub: &str, signed_in: bool, body: &str) -> String {
+    let styles = format!(
+        "{}\n\n{}",
+        include_str!("templates/page.css").trim_end(),
+        include_str!("templates/app.css").trim_end()
+    );
+    render(
+        include_str!("templates/page.html"),
+        &json!({
+            "title": title,
+            "styles": styles,
+            "heading": heading,
+            "sub": sub,
+            "has_sub": !sub.is_empty(),
+            "signed_in": signed_in,
+            "body": body,
+        }),
     )
+}
+
+/// The page-specific content, inside the shared Millennium Edition shell.
+fn page_copy(title: &str, signed_in: bool, body: &str) -> String {
+    let body = format!("<div class=\"page-body\">{body}</div>");
+    page_with(title, title, "", signed_in, &body)
+}
+
+fn page(title: &str, body: &str) -> String {
+    page_copy(title, false, body)
 }
 
 pub fn error(text: &str) -> String {
     let text = escape(text);
-    page("That didn't work", &format!("<p>{text}</p>"))
+    let body = render(include_str!("templates/error.html"), &json!({"text": text}));
+    page("That didn't work", &body)
 }
 
 /// For someone who didn't come from a launcher.
 pub fn not_signed_in() -> String {
-    let body = "<p>You weren't signed in. <a href=\"/sign-in\">Try again</a></p>";
-    page("That didn't work", body)
+    let body = render(include_str!("templates/not-signed-in.html"), &json!({}));
+    page("That didn't work", &body)
 }
 
 /// For a launcher on another computer.
 pub fn code(code: &str) -> String {
     let (code, minutes) = (escape(code), CODE_TIME.as_secs() / 60);
-    let body = format!(
-        "<p>Type this code into the terminal where you started this:</p>\n\
-         <output>{code}</output>\n\
-         <p>It works once, within {minutes} minutes. Don't give it to anyone: they could \
-         play as you.</p>"
+    let body = render(
+        include_str!("templates/code.html"),
+        &json!({"code": code, "minutes": minutes}),
     );
     page("You're signed in", &body)
 }
@@ -143,53 +126,61 @@ pub fn server(
     characters: &[(String, u32)],
     can_hide: bool,
 ) -> String {
-    let row = |(name, level): &(String, u32)| {
-        let link = path(&[&server.id, "characters", name]);
-        let name = escape(name);
-        format!("<tr><td><a href=\"{link}\">{name}</a></td><td>{level}</td></tr>\n")
+    let rows: Vec<_> = characters
+        .iter()
+        .map(|(name, level)| {
+            let link = path(&[&server.id, "characters", name]);
+            let name = escape(name);
+            json!({"link": link, "name": name, "level": level})
+        })
+        .collect();
+    let counts = numbers.to_string();
+    let (has_heard, day) = match &numbers.heard {
+        Some(day) => (true, day.clone()),
+        None => (false, String::new()),
     };
-    let rows: String = characters.iter().map(row).collect();
-    let list = if rows.is_empty() {
-        "<p>None yet.</p>".into()
-    } else {
-        format!("<table>\n<tr><th>Name</th><th>Level</th></tr>\n{rows}</table>")
-    };
-    let first = if characters.len() < numbers.characters as usize {
-        format!("<p>These are the first {}.</p>\n", characters.len())
-    } else {
-        String::new()
-    };
-    let heard = numbers.heard.as_ref().map_or(String::new(), |day| {
-        format!("<p>It last reported on {day}.</p>\n")
-    });
-    let (host, port, did) = (escape(&server.host), server.port, escape(did));
+    let first = characters.len();
+    let has_first = first < numbers.characters as usize;
+    let (host, did) = (escape(&server.host), escape(did));
     let hide = if can_hide {
         moderate(&server.id, None, true, "Hide this server")
     } else {
         String::new()
     };
-    let body = format!(
-        "<p><code>{host}:{port}</code></p>\n<p><small><code>{did}</code></small></p>\n\
-         <p>{numbers}</p>\n{heard}\
-         <h2>Public characters</h2>\n{first}{list}\n{hide}<p><a href=\"/\">All servers</a></p>"
+    let body = render(
+        include_str!("templates/server.html"),
+        &json!({
+            "host": host,
+            "port": server.port,
+            "did": did,
+            "numbers": counts,
+            "has_heard": has_heard,
+            "day": day,
+            "has_first": has_first,
+            "first": first,
+            "rows": rows,
+            "hide": hide,
+        }),
     );
     page(&escape(&server.name), &body)
 }
 
 /// A button for moderators. It's for a whole server without the DID and ID of a `character`.
 fn moderate(server: &str, character: Option<(&str, u32)>, hide: bool, label: &str) -> String {
-    let server = escape(server);
-    let character = character.map_or(String::new(), |(did, id)| {
-        let did = escape(did);
-        format!(
-            "<input type=\"hidden\" name=\"did\" value=\"{did}\">\
-             <input type=\"hidden\" name=\"id\" value=\"{id}\">"
-        )
-    });
-    format!(
-        "<form method=\"post\" action=\"/moderation\">\
-         <input type=\"hidden\" name=\"server\" value=\"{server}\">{character}\
-         <button name=\"hide\" value=\"{hide}\">{label}</button></form>\n"
+    let (has_character, did, id) = match character {
+        Some((did, id)) => (true, escape(did), id),
+        None => (false, String::new(), 0),
+    };
+    render(
+        include_str!("templates/moderation-form.html"),
+        &json!({
+            "server": escape(server),
+            "has_character": has_character,
+            "did": did,
+            "id": id,
+            "hide": hide,
+            "label": label,
+        }),
     )
 }
 
@@ -203,49 +194,51 @@ pub fn moderation(
     hidden: &HashMap<String, String>,
     characters: &[Hidden],
 ) -> String {
-    let row = |name: &str, about: &str, by: &str, button: &str| {
-        let by = escape(by);
-        format!(
-            "<tr><td>{name}<br><small>{about}<br>Hidden by {by}</small></td><td>{button}</td></tr>\n"
-        )
-    };
-    let server = |it: &Server| {
-        let by = hidden.get(&it.id)?;
-        let button = moderate(&it.id, None, false, "Show again");
-        let about = if it.host.is_empty() {
-            "not listed anymore".into()
-        } else {
-            format!("{}:{}", escape(&it.host), it.port)
-        };
-        Some(row(&escape(&it.name), &about, by, &button))
-    };
-    let character = |it: &Hidden| {
-        let name = match &it.name {
-            Some(name) => escape(name),
-            None => "<i>Not public anymore</i>".into(),
-        };
-        let server = escape(server_name(servers, &it.server));
-        let about = format!("{server}, of {}", escape(&it.did));
-        let button = moderate(&it.server, Some((&it.did, it.id)), false, "Show again");
-        row(&name, &about, &it.by, &button)
-    };
-    let table = |rows: String| {
-        if rows.is_empty() {
-            "<p>None.</p>".into()
-        } else {
-            format!("<table>\n{rows}</table>")
-        }
-    };
-    let servers = table(servers.iter().filter_map(server).collect());
-    let characters = table(characters.iter().map(character).collect());
-    let body = format!(
-        "<p>To hide a character or a server, open its page and press the button at the end. It's \
-         only hidden from this site: a character's record stays in its player's account, and people \
-         can still play on a hidden server.</p>\n\
-         <h2>Characters</h2>\n{characters}\n<h2>Servers</h2>\n{servers}\n\
-         <p><a href=\"/\">Start page</a></p>"
+    let server_rows: Vec<_> = servers
+        .iter()
+        .filter_map(|it| {
+            let by = hidden.get(&it.id)?;
+            let button = moderate(&it.id, None, false, "Show again");
+            let about = if it.host.is_empty() {
+                "not listed anymore".into()
+            } else {
+                format!("{}:{}", escape(&it.host), it.port)
+            };
+            Some(json!({
+                "name": escape(&it.name),
+                "about": about,
+                "by": escape(by),
+                "button": button,
+            }))
+        })
+        .collect();
+    let character_rows: Vec<_> = characters
+        .iter()
+        .map(|it| {
+            let (has_name, name) = match &it.name {
+                Some(name) => (true, escape(name)),
+                None => (false, String::new()),
+            };
+            let server = escape(server_name(servers, &it.server));
+            let about = format!("{server}, of {}", escape(&it.did));
+            let button = moderate(&it.server, Some((&it.did, it.id)), false, "Show again");
+            json!({
+                "has_name": has_name,
+                "name": name,
+                "about": about,
+                "by": escape(&it.by),
+                "button": button,
+            })
+        })
+        .collect();
+    let body = render(
+        include_str!("templates/moderation.html"),
+        &json!({
+            "character_rows": character_rows,
+            "server_rows": server_rows,
+        }),
     );
-    page("Hidden", &body)
+    page_copy("Hidden", true, &body)
 }
 
 /// Who's signed in on this site.
@@ -257,58 +250,79 @@ pub struct Visitor {
     pub is_moderator: bool,
 }
 
-fn card(visitor: Option<&Visitor>) -> String {
-    let Some(visitor) = visitor else {
-        return "<div class=\"card\"><p>You're not signed in.</p>\n\
-                <p><a class=\"button\" href=\"/sign-in\">Sign in</a></p></div>\n"
-            .into();
-    };
-    let did = escape(&visitor.did);
-    // They can sign in with their DID instead.
-    let name = visitor.handle.as_ref().map_or(String::new(), |handle| {
-        format!("<b>{}</b><br>", escape(handle))
-    });
-    let characters = count(visitor.characters, "character");
-    let moderation = if visitor.is_moderator {
-        " <a href=\"/moderation\">Moderation</a>"
-    } else {
-        ""
-    };
-    format!(
-        "<div class=\"card\"><p>{name}<small><code>{did}</code></small></p>\n\
-         <form method=\"post\" action=\"/account/sign-out\">\
-         <a href=\"/account\">{characters}</a>{moderation} <button>Sign out</button></form></div>\n"
-    )
-}
-
 /// `visitor` is nothing if nobody is signed in.
 pub fn home(servers: &[(Server, Numbers)], key: &str, visitor: Option<&Visitor>) -> String {
-    let card = card(visitor);
-    let servers: String = servers
+    let rows: Vec<_> = servers
         .iter()
-        .map(|(server, numbers)| {
+        .enumerate()
+        .map(|(index, (server, numbers))| {
             let (host, name) = (escape(&server.host), escape(&server.name));
             let (link, port) = (path(&[&server.id]), server.port);
-            format!(
-                "<li><a href=\"{link}\">{name}</a> (<code>{host}:{port}</code>)<br>\
-                 <small>{numbers}</small></li>\n"
-            )
+            let is_local = server.id == "localhost"
+                && matches!(server.host.as_str(), "localhost" | "127.0.0.1");
+            let is_test = server.name == "gromnie test server";
+            let description = if is_local {
+                "Run a world on your own machine with the public key from this site. Nothing leaves your computer unless you list it."
+            } else if is_test {
+                "Our own testing ground, open to anyone with a Bluesky handle. Start the launcher and see what the Zefir lets through."
+            } else {
+                "Open this server's page to see its public characters."
+            };
+            let (art_class, art_src) = if is_local || index % 2 == 0 {
+                ("feature-art-gate", "/assets/zefir-gate.svg")
+            } else {
+                ("feature-art-zefir", "/assets/zefir-nobg.png")
+            };
+            json!({
+                "link": link,
+                "name": name,
+                "host": host,
+                "port": port,
+                "numbers": numbers.to_string(),
+                "art_class": art_class,
+                "art_src": art_src,
+                "description": description,
+            })
         })
         .collect();
-    let body = format!(
-        "{card}<p>Log in to Asheron's Call servers with your AT Protocol identity, such as a \
-         Bluesky account, instead of a password. Your launcher opens this site when it \
-         needs it.</p>\n\
-         <h2>Servers</h2>\n<ul>\n{servers}</ul>\n\
-         <h2>For operators</h2>\n<p>Anyone can list a \
-         <a href=\"https://github.com/amoeba/gromnie\">gromnie-server</a>. \
-         <code>gromnie-server setup</code> asks for everything, and then \
-         <code>gromnie-server run</code> starts it.</p>\n\
-         <p>For a server that isn't listed, this public key is for its \
-         <code>--ticket-key</code>:</p>\n<p><code>{key}</code></p>\n\
-         <p>This is an experiment. It can change or disappear at any time.</p>"
+    let (signed_in, has_handle, handle, did, characters, moderator) = match visitor {
+        Some(visitor) => (
+            true,
+            visitor.handle.is_some(),
+            visitor.handle.as_deref().map(escape).unwrap_or_default(),
+            escape(&visitor.did),
+            count(visitor.characters, "character"),
+            visitor.is_moderator,
+        ),
+        None => (
+            false,
+            false,
+            String::new(),
+            String::new(),
+            String::new(),
+            false,
+        ),
+    };
+    let body = render(
+        include_str!("templates/home.html"),
+        &json!({
+            "signed_in": signed_in,
+            "has_handle": has_handle,
+            "handle": handle,
+            "did": did,
+            "characters": characters,
+            "moderator": moderator,
+            "servers": rows,
+            "key": escape(key),
+        }),
     );
-    page("Zefir — Asheron's Call sign-in", &body)
+    page_with(
+        "Zefir — Asheron's Call sign-in",
+        "Check it <em>out</em>",
+        "Fresh from the green gate. Everything below is live at zefir.treestats.net.",
+        signed_in,
+        &body,
+    )
 }
 
 fn server_name<'a>(servers: &'a [Server], id: &'a str) -> &'a str {
@@ -324,36 +338,47 @@ pub fn character(
     day: &str,
     end: &str,
 ) -> String {
-    let row = |name: &str, value: u32| {
-        let name = escape(name);
-        format!("<tr><td>{name}</td><td>{value}</td></tr>\n")
+    let rows = |values: &[Value]| -> Vec<serde_json::Value> {
+        values
+            .iter()
+            .map(|it| json!({"name": escape(&it.name), "value": it.value}))
+            .collect()
     };
-    let values =
-        |values: &[Value]| -> String { values.iter().map(|it| row(&it.name, it.value)).collect() };
-    let skills = |title: &str, wanted: Advancement| {
-        let skills = sheet.skills.iter().filter(|it| it.advancement == wanted);
-        let rows: String = skills.map(|it| row(&it.name, it.value)).collect();
-        if rows.is_empty() {
-            return rows;
-        }
-        format!("<h2>{title} skills</h2>\n<table>\n{rows}</table>\n")
+    let skill_rows = |wanted: Advancement| -> Vec<serde_json::Value> {
+        sheet
+            .skills
+            .iter()
+            .filter(|it| it.advancement == wanted)
+            .map(|it| json!({"name": escape(&it.name), "value": it.value}))
+            .collect()
     };
-    let title = sheet.title.as_deref().map(escape);
-    let title = title.map_or(String::new(), |title| format!("<p>{title}</p>\n"));
+    let (has_title, title) = match &sheet.title {
+        Some(title) => (true, escape(title)),
+        None => (false, String::new()),
+    };
     let [gender, heritage, server] = [&sheet.gender, &sheet.heritage, server].map(escape);
-    let address = address.map(escape).map_or(String::new(), |address| {
-        format!(" The player's copy is at <code>{address}</code>")
-    });
-    let body = format!(
-        "{title}<p>Level {} {gender} {heritage} on {server}</p>\n\
-         <h2>Attributes</h2>\n<table>\n{}</table>\n\
-         <h2>Vitals</h2>\n<table>\n{}</table>\n{}{}\
-         <p>As of {day}, signed by the server.{address}</p>\n{end}",
-        sheet.level,
-        values(&sheet.attributes),
-        values(&sheet.vitals),
-        skills("Specialized", Advancement::Specialized),
-        skills("Trained", Advancement::Trained),
+    let (has_address, address) = match address {
+        Some(address) => (true, escape(address)),
+        None => (false, String::new()),
+    };
+    let body = render(
+        include_str!("templates/character.html"),
+        &json!({
+            "has_title": has_title,
+            "title": title,
+            "level": sheet.level,
+            "gender": gender,
+            "heritage": heritage,
+            "server": server,
+            "attributes": rows(&sheet.attributes),
+            "vitals": rows(&sheet.vitals),
+            "specialized": skill_rows(Advancement::Specialized),
+            "trained": skill_rows(Advancement::Trained),
+            "day": day,
+            "has_address": has_address,
+            "address": address,
+            "end": end,
+        }),
     );
     page(&escape(&sheet.name), &body)
 }
@@ -375,126 +400,77 @@ pub struct Account<'a> {
 
 pub fn account(account: &Account) -> String {
     let who = escape(account.player.handle.as_deref().unwrap_or(account.did));
-    let unsaved = if account.unsaved {
-        "<p class=\"error\">Your provider didn't do all of that. Some records can still be where \
-         they were. Save once more to try again, or sign in again if this site isn't allowed to \
-         write them anymore.</p>\n"
-    } else if account.undeleted {
-        "<p class=\"error\">Your provider didn't delete all of it. Until it does, this site doesn't \
-         write new records. Press Delete everything again to try once more, or sign in again if \
-         this site isn't allowed to change your records anymore.</p>\n"
-    } else {
-        ""
+    let writable = account.private.is_some();
+    let not_writable = account.private.is_none();
+    let private = account.private.unwrap_or(false);
+    let unsaved = account.unsaved;
+    let undeleted = account.undeleted && !account.unsaved;
+    let missing = account.private == Some(false);
+    let left = account.private_left && account.private != Some(true);
+    let options = |chosen: Place| -> Vec<serde_json::Value> {
+        Place::ALL
+            .into_iter()
+            .map(|place| {
+                let label = match place {
+                    Place::Public => "Public",
+                    Place::Private => "Private",
+                    Place::Nowhere => "Not uploaded",
+                };
+                json!({
+                    "value": place.name(),
+                    "label": label,
+                    "selected": place == chosen,
+                    "disabled": place == Place::Private && !private,
+                })
+            })
+            .collect()
     };
-    let footer = "<form method=\"post\" action=\"/account/sign-out\"><button>Sign out</button>\
-                    </form>\n<p><a href=\"/\">Start page</a></p>";
-    let left = if account.private_left && account.private != Some(true) {
-        "<p>Some private records are still at your provider, and this site isn't allowed to change \
-         them. To move or delete them, <a href=\"/sign-in\">sign in again</a> and allow it to use \
-         your spaces.</p>\n"
-    } else {
-        ""
-    };
-    let Some(private) = account.private else {
-        let body = format!(
-            "<p>You're signed in as {who}.</p>\n{unsaved}\
-             <p>This site doesn't keep your characters. If you want that, \
-             <a href=\"/sign-in\">sign in again</a> with the tick. Records that it wrote before \
-             can still be at your provider. It deletes them if you sign in with the tick, and then \
-             choose to delete everything.</p>\n{left}{footer}"
-        );
-        return page("Your characters", &body);
-    };
-
-    let options = |chosen: Place| -> String {
-        let option = |place: Place| {
-            let label = match place {
-                Place::Public => "Public",
-                Place::Private => "Private",
-                Place::Nowhere => "Not uploaded",
+    let rows: Vec<_> = account
+        .characters
+        .iter()
+        .map(|it| {
+            let [name, server, id] = [
+                &it.name,
+                server_name(account.servers, &it.server),
+                &it.server,
+            ]
+            .map(escape);
+            let key = format!("{id}/{}", it.id);
+            let can_go = match it.place {
+                Place::Public => true,
+                Place::Private => private,
+                Place::Nowhere => false,
             };
-            let selected = if place == chosen { " selected" } else { "" };
-            let disabled = if place == Place::Private && !private {
-                " disabled"
-            } else {
-                ""
-            };
-            let name = place.name();
-            format!("<option value=\"{name}\"{selected}{disabled}>{label}</option>")
-        };
-        Place::ALL.map(option).concat()
-    };
-    let row = |it: &Character| {
-        let [name, server, id] = [
-            &it.name,
-            server_name(account.servers, &it.server),
-            &it.server,
-        ]
-        .map(escape);
-        let key = format!("{id}/{}", it.id);
-        let link = if it.record.is_some() {
-            format!("<a href=\"/account/characters/{key}\">{name}</a>")
-        } else {
-            name.clone()
-        };
-        let can_go = match it.place {
-            Place::Public => true,
-            Place::Private => private,
-            Place::Nowhere => false,
-        };
-        let waits = if can_go && it.record.is_none() {
-            ", uploaded when you next play"
-        } else {
-            ""
-        };
-        // Otherwise others don't see it anyway.
-        let hidden = if it.is_hidden && it.place == Place::Public {
-            ", hidden by a moderator"
-        } else {
-            ""
-        };
-        let options = options(it.place);
-        format!(
-            "<tr><td>{link}<br><small>{server}{waits}{hidden}</small></td><td><select name=\"{key}\" \
-             aria-label=\"{name}\">{options}</select></td></tr>\n"
-        )
-    };
-    let rows: String = account.characters.iter().map(row).collect();
-    let none = if rows.is_empty() {
-        "<p>None yet. They appear here after you play on a server that sends them, with an \
-         account that you log in to with this identity.</p>\n"
-    } else {
-        ""
-    };
-    let missing = if private {
-        ""
-    } else {
-        "<p>Your provider didn't let this site store anything private. Not all of them can yet. \
-         Characters that you made private before aren't uploaded.</p>\n"
-    };
-    let new = options(account.player.new);
-    let body = format!(
-        "<p>You're signed in as {who}.</p>\n{unsaved}\
-         <form method=\"post\" action=\"/account\">\n{none}\
-         <table>\n{rows}<tr><td>New characters</td><td><select name=\"new\" \
-         aria-label=\"New characters\">{new}</select></td></tr>\n</table>\n\
-         <p><button>Save</button></p>\n</form>\n{missing}{left}\
-         <p><b>Public:</b> the sheet is in your public repository and on this site. Everyone can \
-         see that the character is yours, and roughly when you last played.</p>\n\
-         <p><b>Private:</b> the sheet is in a space of yours that others can't read. It isn't \
-         encrypted: the operators of your provider, of the game server and of this site can still \
-         read it.</p>\n\
-         <p><b>Not uploaded:</b> this site keeps the name, so that you can change your mind, and \
-         no sheet.</p>\n\
-         <p>If a character isn't public anymore, this site deletes its public record. Others can \
-         have copied it before.</p>\n\
-         <h2>Stop</h2>\n\
-         <form method=\"post\" action=\"/account/delete\"><p>This deletes all records that this \
-         site wrote for you, and it can't write any more. If you allow it again later, nothing is \
-         uploaded until you choose that here.</p>\n\
-         <p><button>Delete everything</button></p></form>\n{footer}"
+            let waits = can_go && it.record.is_none();
+            // Otherwise others don't see it anyway.
+            let hidden = it.is_hidden && it.place == Place::Public;
+            json!({
+                "name": name,
+                "server": server,
+                "key": key,
+                "has_link": it.record.is_some(),
+                "waits": waits,
+                "hidden": hidden,
+                "options": options(it.place),
+            })
+        })
+        .collect();
+    let body = render(
+        include_str!("templates/account.html"),
+        &json!({
+            "who": who,
+            "unsaved": unsaved,
+            "undeleted": undeleted,
+            "writable": writable,
+            "not_writable": not_writable,
+            "none": rows.is_empty(),
+            "rows": rows,
+            "new_options": options(account.player.new),
+            "missing": missing,
+            "left": left,
+        }),
     );
-    page("Your characters", &body)
+    page_copy("Your characters", true, &body)
 }
 
 /// Ask for the player's handle. `error` is what went wrong with it before. Without a
@@ -505,45 +481,29 @@ pub fn sign_in(
     publish: bool,
     error: Option<&str>,
 ) -> String {
-    let error = error.map_or(String::new(), |error| {
-        format!("<p class=\"error\">{}</p>\n", escape(error))
-    });
+    let (has_error, error) = match error {
+        Some(error) => (true, escape(error)),
+        None => (false, String::new()),
+    };
     let handle = escape(handle);
-    let tick = |it| if it { " checked" } else { "" };
-    let publish = tick(publish);
-    let mut title = "Sign in";
-    let [mut why, mut hidden, mut elsewhere] = [String::new(), String::new(), String::new()];
-    if let Some(request) = request {
-        title = "Sign in to play";
-        why = "<p>Your launcher can then log in to Asheron's Call servers as you, until you log \
-               out there. Only go on if you just started this yourself.</p>\n"
-            .into();
-        let (port, challenge) = (request.port, escape(&request.challenge));
-        hidden = format!(
-            "<input type=\"hidden\" name=\"port\" value=\"{port}\">\n\
-             <input type=\"hidden\" name=\"challenge\" value=\"{challenge}\">\n"
-        );
-        let checked = tick(request.elsewhere);
-        elsewhere = format!(
-            "<label class=\"box\"><input type=\"checkbox\" name=\"elsewhere\" \
-             value=\"true\"{checked}>I started this on another computer</label>\n"
-        );
-    }
-    let body = format!(
-        r#"{why}{error}<form method="post" action="/sign-in">
-{hidden}<label for="handle">Your handle</label>
-<div class="picker">
-<input id="handle" name="handle" value="{handle}" placeholder="you.bsky.social" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="handle-suggestions" aria-describedby="handle-status">
-<ul id="handle-suggestions" class="suggestions" role="listbox" aria-label="Handle suggestions" hidden></ul>
-<p id="handle-status" aria-live="polite" hidden></p>
-</div>
-{elsewhere}<label class="box"><input type="checkbox" name="publish" value="true"{publish}>Keep my characters in my account, and show the public ones here</label>
-<button>Sign in</button>
-</form>
-<script src="/typeahead.js" defer></script>
-<p>You sign in at your own provider. This site never sees your password. It learns who you are, and the operators of servers that you play on can see that too.</p>
-<p>With the tick, your provider asks if this site can write records of your characters, both public and private ones. New characters are <b>public</b> unless you choose something else on <a href="/account">your characters' page</a>: everyone can see which ones are yours, and roughly when you last played.</p>
-<p>Without it, this site stops writing and showing them. The records at your provider stay until you delete them.</p>"#
+    let here = request.is_some();
+    let title = if here { "Sign in to play" } else { "Sign in" };
+    let (port, challenge, elsewhere) = match request {
+        Some(request) => (request.port, escape(&request.challenge), request.elsewhere),
+        None => (0, String::new(), false),
+    };
+    let body = render(
+        include_str!("templates/sign-in.html"),
+        &json!({
+            "request": here,
+            "has_error": has_error,
+            "error": error,
+            "handle": handle,
+            "port": port,
+            "challenge": challenge,
+            "elsewhere": elsewhere,
+            "publish": publish,
+        }),
     );
     page(title, &body)
 }
@@ -551,6 +511,17 @@ pub fn sign_in(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_fills_the_template() {
+        let html = page("Title", "<p>{body}</p>");
+        assert!(html.starts_with("<!doctype html>\n<"), "{html}");
+        assert!(html.contains("<title>Title</title>"), "{html}");
+        assert!(html.contains("<h1>Title</h1>"), "{html}");
+        assert!(html.contains("<p>{body}</p>"), "{html}");
+        assert!(html.contains(include_str!("templates/page.css").trim_end()));
+        assert!(html.ends_with("</html>\n"), "{html}");
+    }
 
     #[test]
     fn a_page_says_if_its_list_is_cut() {
