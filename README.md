@@ -30,7 +30,9 @@ Signing in:
 1. The launcher makes a secret and listens on a port of the player's computer. It opens
    `/sign-in?port=PORT&challenge=HASH`, where the hash is the SHA-256 of the secret, as base64url
    without padding.
-2. The player types their handle and signs in at their own provider. Without the tick for
+2. The player types their handle and signs in at their own provider. As they type, the form asks
+   [typeahead.waow.tech](https://typeahead.waow.tech) for handle suggestions with profile pictures
+   when available; the suggestions are optional, and the form works without them. Without the tick for
    their characters, the service only asks for their identity, and can't read or write anything of
    theirs. With it, it can also write their [character records](#character-sheets), and the
    provider shows [our text](#the-text-on-the-permission-screen) for that.

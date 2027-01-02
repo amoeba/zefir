@@ -5,7 +5,7 @@
   "description": "Live end-to-end login test for Zefir",
   "scripts": {
     "test": "node live-login.mjs",
-    "test:unit": "node --test launcher.test.mjs"
+    "test:unit": "node --test launcher.test.mjs typeahead.test.mjs"
   },
   "dependencies": {
     "playwright": "1.64.0"

@@ -108,6 +108,7 @@ pub fn router<S: SignIn>(app: App<S>) -> Router {
             post(publishing::take_report::<S>).layer(DefaultBodyLimit::max(publishing::MAX_BYTES)),
         )
         .route("/client-metadata.json", get(metadata::<S>))
+        .route("/typeahead.js", get(typeahead_js))
         .route("/sign-in", get(ask).post(begin::<S>))
         .route("/callback", get(callback::<S>))
         .route(
@@ -130,8 +131,16 @@ pub fn router<S: SignIn>(app: App<S>) -> Router {
         .with_state(Arc::new(app))
 }
 
-/// No scripts, no frames, and nothing for others in the addresses.
+/// Marks the sign-in page, which may load suggestions from typeahead.waow.tech.
+#[derive(Clone, Copy)]
+struct AllowsTypeahead;
+
+/// No foreign scripts, no frames, and nothing for others in the addresses.
 async fn protect(mut response: Response) -> Response {
+    let typeahead = response
+        .extensions_mut()
+        .remove::<AllowsTypeahead>()
+        .is_some();
     for (name, value) in [
         (
             header::CONTENT_SECURITY_POLICY,
@@ -144,11 +153,34 @@ async fn protect(mut response: Response) -> Response {
         let headers = response.headers_mut();
         headers.insert(name, HeaderValue::from_static(value));
     }
+    if typeahead {
+        response.headers_mut().insert(
+            header::CONTENT_SECURITY_POLICY,
+            HeaderValue::from_static(
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://typeahead.waow.tech; img-src https:; base-uri 'none'; frame-ancestors 'none'",
+            ),
+        );
+    }
     response
 }
 
 pub(crate) fn error(status: StatusCode, text: &str) -> Response {
     (status, Html(pages::error(text))).into_response()
+}
+
+/// Handle suggestions for the sign-in form. They're optional; the form works without them.
+async fn typeahead_js() -> Response {
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_str!("typeahead.js"),
+    )
+        .into_response()
+}
+
+fn sign_in_page(status: StatusCode, page: String) -> Response {
+    let mut response = (status, Html(page)).into_response();
+    response.extensions_mut().insert(AllowsTypeahead);
+    response
 }
 
 /// What's known about a server.
@@ -264,7 +296,10 @@ impl Asked {
 
 async fn ask(Query(asked): Query<Asked>) -> Response {
     match asked.check() {
-        Ok(request) => Html(pages::sign_in(request.as_ref(), "", true, None)).into_response(),
+        Ok(request) => sign_in_page(
+            StatusCode::OK,
+            pages::sign_in(request.as_ref(), "", true, None),
+        ),
         Err(why) => error(StatusCode::BAD_REQUEST, why),
     }
 }
@@ -303,7 +338,7 @@ async fn begin<S: SignIn>(State(app): Shared<S>, Form(form): Form<Begin>) -> Res
             drop(err);
             let why = "Couldn't reach the provider of that handle. Is it spelled right?";
             let page = pages::sign_in(request.as_ref(), handle, form.publish, Some(why));
-            return (StatusCode::BAD_GATEWAY, Html(page)).into_response();
+            return sign_in_page(StatusCode::BAD_GATEWAY, page);
         }
     };
     let login = Started {
