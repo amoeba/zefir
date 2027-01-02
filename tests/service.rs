@@ -319,6 +319,14 @@ async fn the_sign_in_form_offers_handle_suggestions() {
     );
     assert!(script.body.contains("typeahead.waow.tech"));
     assert!(script.body.contains("suggestion-avatar"));
+
+    // Other pages keep the stricter policy.
+    let home = get(&service, "/", "").await;
+    assert_eq!(home.status, StatusCode::OK);
+    assert_eq!(
+        home.headers["content-security-policy"],
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+    );
 }
 
 #[tokio::test]
@@ -520,6 +528,9 @@ async fn a_wrong_handle_can_be_corrected() {
     assert_eq!(page.status, StatusCode::BAD_GATEWAY);
     assert!(page.body.contains("value=\"&lt;bob&gt;\""));
     assert!(page.body.contains("spelled right"));
+    assert!(
+        page.headers["content-security-policy"].contains("connect-src https://typeahead.waow.tech")
+    );
 }
 
 #[tokio::test]

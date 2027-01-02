@@ -23,6 +23,7 @@
   let controller = null;
   let sequence = 0;
   let retryAt = 0;
+  let pressingOutside = false;
 
   const normalized = () => input.value.trim().replace(/^@/, "");
 
@@ -38,6 +39,19 @@
     list.hidden = true;
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
+  }
+
+  function cancelPending() {
+    sequence++;
+    clearTimeout(timer);
+    controller?.abort();
+    controller = null;
+  }
+
+  function dismiss() {
+    cancelPending();
+    showStatus("");
+    closeList();
   }
 
   function setActive(index) {
@@ -188,17 +202,15 @@
 
   function onInput() {
     const value = normalized();
-    sequence++;
-    clearTimeout(timer);
-    controller?.abort();
-    controller = null;
-    showStatus("");
-    closeList();
+    dismiss();
 
     if (value.length < minLength) return;
 
     const id = sequence;
-    timer = setTimeout(() => search(value, id), wait);
+    timer = setTimeout(() => {
+      timer = 0;
+      search(value, id);
+    }, wait);
   }
 
   input.addEventListener("input", onInput);
@@ -215,19 +227,40 @@
         choose(active);
       }
     } else if (event.key === "Escape") {
-      if (!list.hidden) {
-        event.preventDefault();
-        closeList();
-      }
+      if (!list.hidden) event.preventDefault();
+      dismiss();
     } else if (event.key === "Tab") {
-      closeList();
+      dismiss();
     }
   });
 
+  // Wait for a completed outside click before collapsing the list, so the control
+  // under the pointer doesn't move before its click lands. A focus move without a
+  // press (Tab is handled above) dismisses immediately.
   document.addEventListener("pointerdown", (event) => {
-    if (!picker.contains(event.target)) closeList();
+    pressingOutside = !picker.contains(event.target);
+  });
+  document.addEventListener("pointerup", () => {
+    if (!pressingOutside) return;
+    setTimeout(() => {
+      if (!pressingOutside) return;
+      pressingOutside = false;
+      dismiss();
+    }, 0);
+  });
+  document.addEventListener("pointercancel", () => {
+    pressingOutside = false;
+  });
+  document.addEventListener("click", (event) => {
+    pressingOutside = false;
+    if (!picker.contains(event.target)) dismiss();
   });
   document.addEventListener("focusin", (event) => {
-    if (!picker.contains(event.target)) closeList();
+    if (picker.contains(event.target)) return;
+    if (pressingOutside) {
+      cancelPending();
+    } else {
+      dismiss();
+    }
   });
 })();

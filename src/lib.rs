@@ -131,12 +131,20 @@ pub fn router<S: SignIn>(app: App<S>) -> Router {
         .with_state(Arc::new(app))
 }
 
+/// Marks the sign-in page, which may load suggestions from typeahead.waow.tech.
+#[derive(Clone, Copy)]
+struct AllowsTypeahead;
+
 /// No foreign scripts, no frames, and nothing for others in the addresses.
 async fn protect(mut response: Response) -> Response {
+    let typeahead = response
+        .extensions_mut()
+        .remove::<AllowsTypeahead>()
+        .is_some();
     for (name, value) in [
         (
             header::CONTENT_SECURITY_POLICY,
-            "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://typeahead.waow.tech; img-src https:; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
         ),
         (header::REFERRER_POLICY, "no-referrer"),
         (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
@@ -144,6 +152,14 @@ async fn protect(mut response: Response) -> Response {
     ] {
         let headers = response.headers_mut();
         headers.insert(name, HeaderValue::from_static(value));
+    }
+    if typeahead {
+        response.headers_mut().insert(
+            header::CONTENT_SECURITY_POLICY,
+            HeaderValue::from_static(
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://typeahead.waow.tech; img-src https:; base-uri 'none'; frame-ancestors 'none'",
+            ),
+        );
     }
     response
 }
@@ -159,6 +175,12 @@ async fn typeahead_js() -> Response {
         include_str!("typeahead.js"),
     )
         .into_response()
+}
+
+fn sign_in_page(status: StatusCode, page: String) -> Response {
+    let mut response = (status, Html(page)).into_response();
+    response.extensions_mut().insert(AllowsTypeahead);
+    response
 }
 
 /// What's known about a server.
@@ -274,7 +296,10 @@ impl Asked {
 
 async fn ask(Query(asked): Query<Asked>) -> Response {
     match asked.check() {
-        Ok(request) => Html(pages::sign_in(request.as_ref(), "", true, None)).into_response(),
+        Ok(request) => sign_in_page(
+            StatusCode::OK,
+            pages::sign_in(request.as_ref(), "", true, None),
+        ),
         Err(why) => error(StatusCode::BAD_REQUEST, why),
     }
 }
@@ -313,7 +338,7 @@ async fn begin<S: SignIn>(State(app): Shared<S>, Form(form): Form<Begin>) -> Res
             drop(err);
             let why = "Couldn't reach the provider of that handle. Is it spelled right?";
             let page = pages::sign_in(request.as_ref(), handle, form.publish, Some(why));
-            return (StatusCode::BAD_GATEWAY, Html(page)).into_response();
+            return sign_in_page(StatusCode::BAD_GATEWAY, page);
         }
     };
     let login = Started {
