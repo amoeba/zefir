@@ -239,6 +239,7 @@
   // press (Tab is handled above) dismisses immediately.
   document.addEventListener("pointerdown", (event) => {
     pressingOutside = !picker.contains(event.target);
+    if (pressingOutside) cancelPending();
   });
   document.addEventListener("pointerup", () => {
     if (!pressingOutside) return;

@@ -270,6 +270,25 @@ for (const [name, dismiss] of [
   }
 }
 
+for (const phase of ['debounce', 'in-flight fetch']) {
+  test(`outside pointerdown alone cancels suggestions during ${phase}`, async () => {
+    const ui = setup();
+    ui.type('alice');
+    if (phase === 'in-flight fetch') {
+      ui.flushTimers();
+      assert.equal(ui.calls.length, 1);
+    }
+    ui.pointerdownOutside();
+    if (phase === 'debounce') ui.flushTimers();
+    if (phase === 'in-flight fetch') await ui.respond(ui.calls[0]);
+    await flushMicrotasks();
+
+    assert.equal(ui.list.hidden, true);
+    assert.equal(ui.list.children.length, 0);
+    assert.equal(ui.input.getAttribute('aria-expanded'), 'false');
+  });
+}
+
 test('outside press keeps the list in place until the click finishes', async () => {
   const ui = setup();
   ui.type('alice');
