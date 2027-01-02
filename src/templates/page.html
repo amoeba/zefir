@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="Sign in to Asheron's Call servers with your Bluesky or other AT Protocol handle. No passwords; your launcher gets a two-minute ticket.">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <style>
+{{ styles }}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#page-content">Skip to page content</a>
+
+  <main id="page-content">
+    <div class="utility-bar">
+      Back to treestats.net
+    </div>
+
+    <header class="masthead">
+      <div class="brand">
+        <a class="brand-emblem" href="/" aria-label="Zefir home">
+          <img src="/assets/logo.png" alt="" width="58" height="58" decoding="async">
+        </a>
+        <span class="brand-copy">
+          <a class="brand-name" href="/"><span class="brand-online">zefir</span>.treestats.net</a>
+          <span class="brand-sub">An <a href="https://atproto.com">ATProto</a> Experiment for Asheron's Call</span>
+        </span>
+      </div>
+      <div class="corporation" aria-label="treestats.net">
+        <span class="corporation-name">treestats<sup>.net</sup></span>
+        <span class="corporation-sub">a small experiment</span>
+      </div>
+    </header>
+
+    <nav class="greenbar" aria-label="Section links">
+      <a href="/">Home</a>
+      <span class="greenbar-pipe" aria-hidden="true">|</span>
+      <a href="/#servers">Servers</a>
+      <a href="/#characters">Characters</a>
+    </nav>
+
+    <div class="site-layout">
+      <aside class="promo-rail" aria-label="Zefir highlights">
+        <section class="promo promo-first">
+          <h2>Meet Zefir at the gate.</h2>
+          <p>Sign in to Asheron's Call servers with your <a href="https://bsky.app">Bluesky</a> or other AT Protocol handle. No passwords to forget. Your launcher opens this site when it needs it.</p>
+          {% if signed_in %}<a class="rail-cta" href="/account">Open your account <span aria-hidden="true">»</span></a>{% else %}<a class="rail-cta" href="/sign-in">Sign in now <span aria-hidden="true">»</span></a>{% endif %}
+        </section>
+
+        <section class="promo">
+          <h2>One key. Every realm.</h2>
+          <p>One Zefir session works on every server you play on. Your launcher gets a fresh ticket each time, good for two minutes, on one server only.</p>
+        </section>
+
+        <section class="promo" id="characters">
+          <h2>Your sheets. Your call.</h2>
+          <p>Keep character records public in your account, private in your own space, or not uploaded at all. Change your mind whenever you like.</p>
+          <a class="rail-cta" href="/account">Open your account <span aria-hidden="true">»</span></a>
+        </section>
+
+        <div class="did-you-know">
+          <div class="dyk-label">Did you know?</div>
+          <div class="dyk-card">
+            <div class="dyk-copy">
+              <h3>That's a big 10-4.</h3>
+              <p>A ticket is only good for <strong>two minutes</strong> — and only on the server it names. No server can pass for another.</p>
+              <p class="dyk-small">Keeper of the green gate since MMXXVI.</p>
+            </div>
+            <a class="dyk-figure" href="/" aria-label="The Zefir">
+              <img src="/assets/zefir-nobg.png" alt="The Zefir, a green forest spirit with branch antlers and a red sash, over three green bands">
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="content-column">
+        <div class="tab-row" aria-hidden="true">
+          <span class="tab active"><i></i> Servers &amp; status</span>
+          <span class="tab"><i></i> Sign-in &amp; tickets</span>
+          <span class="tab"><i></i> Operators</span>
+        </div>
+
+        <div class="page-heading">
+          <h1>{{ heading }}</h1>
+          {% if has_sub %}<p class="page-sub">{{ sub }}</p>{% endif %}
+        </div>
+        {{ body }}
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <p><a href="/">zefir.treestats.net</a> &nbsp;·&nbsp; a treestats.net experiment</p>
+    </footer>
+  </main>
+</body>
+</html>

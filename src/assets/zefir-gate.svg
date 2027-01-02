@@ -1,0 +1,401 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 980" role="img" aria-labelledby="title desc">
+  <title id="title">The Zefir, a tall forest gatekeeper</title>
+  <desc id="desc">A spindly, luminous green creature with branch-like antlers, a glowing chest, and a crimson sash stands on a mossy rock in a cloud of green mist.</desc>
+  <defs>
+    <linearGradient id="torso" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c2b1e"/>
+      <stop offset=".42" stop-color="#1a5f3c"/>
+      <stop offset=".72" stop-color="#0d3526"/>
+      <stop offset="1" stop-color="#051a13"/>
+    </linearGradient>
+    <linearGradient id="limb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#071c15"/>
+      <stop offset=".48" stop-color="#1e6842"/>
+      <stop offset="1" stop-color="#0a2d20"/>
+    </linearGradient>
+    <linearGradient id="limb-r" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#071c15"/>
+      <stop offset=".5" stop-color="#1d7045"/>
+      <stop offset="1" stop-color="#08241a"/>
+    </linearGradient>
+    <radialGradient id="chest" cx=".32" cy=".28" r=".88">
+      <stop offset="0" stop-color="#f3ffd0"/>
+      <stop offset=".2" stop-color="#a8ff63"/>
+      <stop offset=".48" stop-color="#2dd36d"/>
+      <stop offset=".82" stop-color="#0c6a47"/>
+      <stop offset="1" stop-color="#07301f"/>
+    </radialGradient>
+    <radialGradient id="face" cx=".5" cy=".2" r=".95">
+      <stop offset="0" stop-color="#357c50"/>
+      <stop offset=".4" stop-color="#103a29"/>
+      <stop offset="1" stop-color="#04140f"/>
+    </radialGradient>
+    <linearGradient id="sash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5260"/>
+      <stop offset=".35" stop-color="#d51c3c"/>
+      <stop offset=".72" stop-color="#8a0d2a"/>
+      <stop offset="1" stop-color="#3e0613"/>
+    </linearGradient>
+    <linearGradient id="sash-tail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b01533"/>
+      <stop offset=".55" stop-color="#65091f"/>
+      <stop offset="1" stop-color="#26030b"/>
+    </linearGradient>
+    <radialGradient id="moss" cx=".46" cy=".1" r=".9">
+      <stop offset="0" stop-color="#e0ff70"/>
+      <stop offset=".22" stop-color="#93f536"/>
+      <stop offset=".5" stop-color="#31b02e"/>
+      <stop offset=".78" stop-color="#0c5425"/>
+      <stop offset="1" stop-color="#031a12"/>
+    </radialGradient>
+    <radialGradient id="aura" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#a4ff6e" stop-opacity=".65"/>
+      <stop offset=".45" stop-color="#3de06f" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#0a3a27" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloFill" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#98ff72" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#98ff72" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#98ff72" stop-opacity=".28"/>
+    </radialGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="fog" x="-30%" y="-200%" width="160%" height="500%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 0.65  0 0 0 0 1  0 0 0 0 0.55  0 0 0 .3 0" result="tint"/>
+      <feComposite in="tint" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="rough">
+      <feTurbulence type="fractalNoise" baseFrequency=".02 .035" numOctaves="2" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <clipPath id="torsoClip">
+      <path d="M363 323 C339 331 315 334 293 353 C275 368 265 393 273 417 C283 443 307 450 325 471 C341 489 351 507 357 524 L415 530 C423 503 438 479 453 459 C470 439 490 421 491 394 C492 368 474 348 452 343 C430 335 412 330 402 322 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- large moon / threshold ring behind the creature -->
+  <g opacity=".9">
+    <circle cx="385" cy="418" r="310" fill="url(#aura)"/>
+    <circle cx="385" cy="418" r="282" fill="none" stroke="#a9ff72" stroke-opacity=".13" stroke-width="1.5"/>
+    <circle cx="385" cy="418" r="248" fill="none" stroke="#a9ff72" stroke-opacity=".2" stroke-width="1" stroke-dasharray="2 12"/>
+    <circle cx="385" cy="418" r="310" fill="url(#haloFill)"/>
+    <path d="M88 418 A297 297 0 0 1 682 418" fill="none" stroke="#e4ffb0" stroke-opacity=".23" stroke-width="2"/>
+    <g fill="#c8ff90" fill-opacity=".62">
+      <circle cx="87" cy="444" r="3"/><circle cx="94" cy="466" r="1.5"/>
+      <circle cx="681" cy="383" r="3"/><circle cx="672" cy="361" r="1.5"/>
+    </g>
+  </g>
+
+  <!-- shadow silhouette behind body -->
+  <g fill="#03120d" opacity=".55" filter="url(#soft)">
+    <path d="M363 310 C306 340 267 400 254 490 C238 600 268 676 252 760 C294 748 312 688 315 620 C326 688 362 744 430 758 C456 718 446 650 442 586 C466 622 492 654 524 662 C530 600 500 548 484 500 C494 430 456 360 402 322 Z"/>
+  </g>
+
+  <!-- ===== CREATURE ===== -->
+  <g class="creature">
+
+    <!-- antlers and branch crown -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#0a2c1f" stroke-width="15">
+        <path d="M369 227 C348 197 334 168 307 132 C292 111 280 97 263 82"/>
+        <path d="M318 146 C300 144 282 143 258 125"/>
+        <path d="M339 178 C321 182 305 178 290 164"/>
+        <path d="M403 226 C419 194 433 168 456 137 C470 118 483 105 499 90"/>
+        <path d="M446 150 C463 146 482 145 506 132"/>
+        <path d="M421 180 C442 180 459 175 474 160"/>
+      </g>
+      <g stroke="#277a4c" stroke-width="8">
+        <path d="M369 227 C348 197 334 168 307 132 C292 111 280 97 263 82"/>
+        <path d="M318 146 C300 144 282 143 258 125"/>
+        <path d="M339 178 C321 182 305 178 290 164"/>
+        <path d="M403 226 C419 194 433 168 456 137 C470 118 483 105 499 90"/>
+        <path d="M446 150 C463 146 482 145 506 132"/>
+        <path d="M421 180 C442 180 459 175 474 160"/>
+      </g>
+      <g stroke="#adff6c" stroke-width="2.5">
+        <path d="M369 227 C348 197 334 168 307 132 C292 111 280 97 263 82"/>
+        <path d="M403 226 C419 194 433 168 456 137 C470 118 483 105 499 90"/>
+      </g>
+      <!-- glowing seed-pods on branch tips -->
+      <g fill="#d7ff8a" filter="url(#glow)" opacity=".85">
+        <circle cx="263" cy="82" r="8"/><circle cx="258" cy="125" r="7"/>
+        <circle cx="290" cy="164" r="6"/><circle cx="499" cy="90" r="8"/>
+        <circle cx="506" cy="132" r="7"/><circle cx="474" cy="160" r="6"/>
+      </g>
+      <g fill="#d7ff8a">
+        <circle cx="263" cy="82" r="5"/><circle cx="258" cy="125" r="4"/>
+        <circle cx="290" cy="164" r="3.5"/><circle cx="499" cy="90" r="5"/>
+        <circle cx="506" cy="132" r="4"/><circle cx="474" cy="160" r="3.5"/>
+      </g>
+      <!-- leaves -->
+      <g fill="#1d6e45" stroke="#0a2c1f" stroke-width="2">
+        <path d="M293 120 C282 108 266 100 260 93 C277 91 292 101 297 115 Z"/>
+        <path d="M323 157 C311 149 294 144 284 136 C302 132 318 141 325 152 Z"/>
+        <path d="M451 139 C462 125 476 115 486 108 C482 126 470 140 457 147 Z"/>
+        <path d="M428 172 C441 163 457 160 469 153 C462 170 447 179 432 180 Z"/>
+      </g>
+      <g fill="#a6ff68" opacity=".8">
+        <path d="M296 116 C286 108 275 101 267 96 C279 95 289 101 296 116 Z"/>
+        <path d="M452 136 C460 124 470 117 480 112 C475 124 465 133 452 136 Z"/>
+      </g>
+    </g>
+
+    <!-- legs, behind sash -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- left leg -->
+      <path d="M367 556 C354 600 340 641 330 688 C322 731 326 776 317 824 C312 854 299 872 273 883" stroke="#071e16" stroke-width="35"/>
+      <path d="M367 556 C354 600 340 641 330 688 C322 731 326 776 317 824 C312 854 299 872 273 883" stroke="url(#limb)" stroke-width="26"/>
+      <path d="M358 572 C345 614 333 652 323 696 C316 735 320 780 311 820" stroke="#68db6f" stroke-width="3" opacity=".6"/>
+      <path d="M336 675 C347 681 352 693 350 708 C341 702 333 691 332 680 Z" fill="#82ef62" stroke="#0a2d1e" stroke-width="3"/>
+      <path d="M278 881 C257 884 239 894 228 905 C251 910 279 905 303 895 C323 888 333 879 333 868 C313 873 295 878 278 881 Z" fill="#103b29" stroke="#071e16" stroke-width="4"/>
+      <g fill="#b7ff78">
+        <path d="M245 899 C260 896 275 895 289 891 C279 899 261 903 247 903 Z" opacity=".8"/>
+        <circle cx="267" cy="886" r="2.4"/><circle cx="257" cy="891" r="1.8"/>
+      </g>
+      <!-- right leg -->
+      <path d="M412 557 C424 599 442 640 449 681 C457 728 444 774 433 819 C427 848 440 872 474 884" stroke="#071e16" stroke-width="35"/>
+      <path d="M412 557 C424 599 442 640 449 681 C457 728 444 774 433 819 C427 848 440 872 474 884" stroke="url(#limb-r)" stroke-width="26"/>
+      <path d="M421 580 C434 619 449 654 453 693 C458 735 447 777 438 812" stroke="#75df75" stroke-width="3" opacity=".55"/>
+      <path d="M445 672 C434 677 428 689 430 705 C440 698 448 687 449 676 Z" fill="#83ef58" stroke="#0a2d1e" stroke-width="3"/>
+      <path d="M471 880 C492 882 514 891 531 903 C510 908 479 904 456 895 C437 888 425 879 424 867 C442 873 457 878 471 880 Z" fill="#0f3726" stroke="#071e16" stroke-width="4"/>
+      <g fill="#b7ff78">
+        <path d="M493 895 C508 899 519 901 529 902 C514 904 497 902 484 898 Z" opacity=".8"/>
+        <circle cx="474" cy="884" r="2.4"/><circle cx="488" cy="888" r="1.8"/>
+      </g>
+    </g>
+
+    <!-- torso and arms -->
+    <g>
+      <!-- left arm -->
+      <path d="M288 367 C260 398 239 448 221 507 C210 545 218 575 228 607 C236 633 231 665 234 705 C236 726 242 743 251 754" fill="none" stroke="#071e16" stroke-linecap="round" stroke-linejoin="round" stroke-width="38"/>
+      <path d="M288 367 C260 398 239 448 221 507 C210 545 218 575 228 607 C236 633 231 665 234 705 C236 726 242 743 251 754" fill="none" stroke="url(#limb)" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"/>
+      <path d="M280 378 C254 412 236 457 222 509 C214 544 222 574 231 607 C238 637 234 672 237 704" fill="none" stroke="#70dc73" stroke-linecap="round" stroke-width="3.5" opacity=".65"/>
+      <!-- left arm plates -->
+      <path d="M231 462 C217 472 210 491 212 513 C224 503 231 486 233 470 Z" fill="#0b3625" stroke="#246d49" stroke-width="2"/>
+      <path d="M224 524 C215 532 213 547 218 562 C229 553 233 540 231 528 Z" fill="#9bf565" opacity=".8"/>
+      <path d="M226 620 C217 629 216 643 222 655 C232 645 234 632 231 622 Z" fill="#1c6945" stroke="#8df06e" stroke-width="2" opacity=".8"/>
+      <!-- left hand, long fingers -->
+      <g fill="#0b3222" stroke="#246d49" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M244 738 C232 745 225 757 222 772 C229 770 236 761 243 752 Z"/>
+        <path d="M249 747 C235 758 228 774 229 790 C237 783 245 769 253 756 Z"/>
+        <path d="M255 751 C244 766 241 782 244 797 C251 787 256 771 261 758 Z"/>
+        <path d="M260 748 C256 762 257 778 264 792 C268 778 268 765 266 752 Z"/>
+        <path d="M242 730 C245 751 252 760 266 759 C272 754 267 740 258 729 Z" fill="#154d34"/>
+      </g>
+      <g fill="#a6ff70">
+        <circle cx="227" cy="772" r="2"/><circle cx="232" cy="790" r="2"/><circle cx="246" cy="795" r="2"/><circle cx="264" cy="790" r="2"/>
+      </g>
+
+      <!-- right arm -->
+      <path d="M480 369 C507 394 531 442 548 498 C560 536 551 568 543 601 C536 630 544 668 548 707 C551 730 548 745 538 757" fill="none" stroke="#071e16" stroke-linecap="round" stroke-linejoin="round" stroke-width="38"/>
+      <path d="M480 369 C507 394 531 442 548 498 C560 536 551 568 543 601 C536 630 544 668 548 707 C551 730 548 745 538 757" fill="none" stroke="url(#limb-r)" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"/>
+      <path d="M488 381 C513 408 533 453 549 502 C558 538 549 572 541 604 C535 638 542 675 544 706" fill="none" stroke="#6fd872" stroke-linecap="round" stroke-width="3.5" opacity=".62"/>
+      <!-- right arm plates -->
+      <path d="M538 458 C553 468 562 487 560 510 C546 500 539 482 537 466 Z" fill="#0b3625" stroke="#246d49" stroke-width="2"/>
+      <path d="M548 521 C557 529 560 545 554 560 C543 551 539 538 541 526 Z" fill="#9bf565" opacity=".8"/>
+      <path d="M544 617 C553 625 555 640 549 652 C539 641 537 630 540 619 Z" fill="#1c6945" stroke="#8df06e" stroke-width="2" opacity=".8"/>
+      <!-- right hand -->
+      <g fill="#0b3222" stroke="#246d49" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M535 746 C548 753 557 767 561 784 C552 781 544 770 537 759 Z"/>
+        <path d="M530 751 C544 765 551 783 550 800 C541 791 533 776 526 762 Z"/>
+        <path d="M522 754 C533 770 536 788 532 805 C524 792 519 775 515 762 Z"/>
+        <path d="M515 749 C518 765 516 781 509 796 C505 780 505 766 508 753 Z"/>
+        <path d="M536 738 C533 758 525 767 510 765 C505 760 510 746 520 736 Z" fill="#154d34"/>
+      </g>
+      <g fill="#a6ff70">
+        <circle cx="559" cy="785" r="2"/><circle cx="551" cy="800" r="2"/><circle cx="532" cy="805" r="2"/><circle cx="510" cy="796" r="2"/>
+      </g>
+    </g>
+
+    <!-- torso base -->
+    <path d="M363 323 C339 331 315 334 293 353 C275 368 265 393 273 417 C283 443 307 450 325 471 C341 489 351 507 357 524 L415 530 C423 503 438 479 453 459 C470 439 490 421 491 394 C492 368 474 348 452 343 C430 335 412 330 402 322 Z" fill="url(#torso)" stroke="#071e16" stroke-width="4"/>
+
+    <g clip-path="url(#torsoClip)">
+      <!-- luminous heart / chest bloom -->
+      <g filter="url(#glow)" opacity=".7">
+        <path d="M281 378 C300 344 345 327 374 338 C390 373 368 422 338 448 C312 460 281 438 278 416 Z" fill="#78ff6c"/>
+      </g>
+      <path d="M281 378 C300 344 345 327 374 338 C390 373 368 422 338 448 C312 460 281 438 278 416 Z" fill="url(#chest)"/>
+      <!-- chest facet highlights -->
+      <path d="M297 374 C316 350 346 340 363 345 C350 365 335 385 315 405 C303 397 296 387 297 374 Z" fill="#d7ff9f" opacity=".55"/>
+      <path d="M318 414 C336 402 350 385 359 364 C367 385 355 415 337 435 C327 440 320 430 318 414 Z" fill="#7cff64" opacity=".6"/>
+      <!-- dark striations over chest like chitin ribs -->
+      <g fill="none" stroke="#082117" stroke-width="6" stroke-linecap="round" opacity=".8">
+        <path d="M287 391 C309 376 332 361 361 356"/>
+        <path d="M292 418 C315 404 339 389 367 384"/>
+        <path d="M314 447 C330 431 349 415 372 405"/>
+      </g>
+      <g fill="none" stroke="#f0ffbb" stroke-width="1.3" stroke-linecap="round" opacity=".75">
+        <path d="M292 379 C313 363 337 349 362 344"/>
+        <path d="M295 405 C321 387 344 373 371 368"/>
+      </g>
+      <!-- right half chest armor with glowing vein -->
+      <path d="M386 336 C422 340 456 354 481 386 C462 419 442 446 415 474 C405 424 399 380 386 336 Z" fill="#0b2b1e" opacity=".9"/>
+      <path d="M396 344 C403 382 411 423 420 464" fill="none" stroke="#6dff79" stroke-width="3" opacity=".78"/>
+      <path d="M417 357 C424 385 433 414 443 443" fill="none" stroke="#225e41" stroke-width="5" opacity=".8"/>
+      <path d="M410 374 L441 361 M416 400 L452 386 M425 430 L458 411" stroke="#3c8c58" stroke-width="2.5" opacity=".75"/>
+      <!-- rib-like bands -->
+      <path d="M362 444 C382 455 401 466 421 475" fill="none" stroke="#061a12" stroke-width="10" opacity=".85"/>
+      <path d="M356 463 C379 475 399 489 423 497" fill="none" stroke="#2c7b4e" stroke-width="4" opacity=".75"/>
+      <!-- glowing speckles -->
+      <g fill="#d7ffa4">
+        <circle cx="310" cy="365" r="2.2"/><circle cx="327" cy="356" r="1.4"/><circle cx="345" cy="374" r="2"/>
+        <circle cx="308" cy="392" r="1.2"/><circle cx="334" cy="398" r="1.7"/><circle cx="356" cy="418" r="1.4"/>
+        <circle cx="423" cy="376" r="1.5"/><circle cx="438" cy="410" r="1.2"/><circle cx="427" cy="450" r="1.8"/>
+        <circle cx="381" cy="458" r="1.3"/><circle cx="405" cy="481" r="1.5"/>
+      </g>
+    </g>
+
+    <!-- neck -->
+    <path d="M361 302 C366 326 361 342 350 355 C372 371 397 370 414 351 C401 340 399 321 404 300 Z" fill="#0a2c20" stroke="#061a12" stroke-width="3"/>
+    <path d="M372 309 C374 326 372 341 365 353 M393 308 C391 325 393 340 400 351" fill="none" stroke="#3a9560" stroke-width="3" opacity=".75"/>
+
+    <!-- head -->
+    <g>
+      <!-- long ears/tendrils -->
+      <path d="M360 243 C337 231 321 214 315 188 C334 201 352 216 365 228 Z" fill="#0e3928" stroke="#071e16" stroke-width="3"/>
+      <path d="M413 242 C437 231 453 211 458 185 C440 199 423 214 408 227 Z" fill="#0e3928" stroke="#071e16" stroke-width="3"/>
+      <path d="M358 238 C340 227 328 212 321 195" fill="none" stroke="#79dc70" stroke-width="2" opacity=".65"/>
+      <path d="M415 237 C434 226 447 209 454 192" fill="none" stroke="#79dc70" stroke-width="2" opacity=".65"/>
+      <!-- crown plate -->
+      <path d="M353 242 C352 217 366 196 386 192 C408 189 424 211 420 244 C418 267 403 291 385 293 C365 291 352 269 353 242 Z" fill="url(#face)" stroke="#061912" stroke-width="4"/>
+      <!-- forehead leaf ridge -->
+      <path d="M385 191 C381 205 379 217 385 231 C390 217 394 205 397 191 Z" fill="#65d86a" stroke="#08261b" stroke-width="3"/>
+      <path d="M358 226 C369 214 382 208 396 209 C405 211 412 219 416 230 C403 220 389 217 372 223 Z" fill="#1d613f"/>
+      <!-- face shadow mask -->
+      <path d="M365 239 C372 231 381 228 388 229 C397 229 407 235 411 246 C412 263 401 279 387 285 C372 280 362 263 365 239 Z" fill="#04150f"/>
+      <!-- eyes: luminous slits -->
+      <g filter="url(#glow)" opacity=".95">
+        <path d="M371 248 C375 243 381 243 385 247 C381 252 375 252 371 248 Z" fill="#dfff9c"/>
+        <path d="M392 246 C396 242 403 242 407 247 C402 251 396 251 392 246 Z" fill="#dfff9c"/>
+      </g>
+      <path d="M371 248 C375 243 381 243 385 247 C381 252 375 252 371 248 Z" fill="#f2ffcf"/>
+      <path d="M392 246 C396 242 403 242 407 247 C402 251 396 251 392 246 Z" fill="#f2ffcf"/>
+      <circle cx="378" cy="247.5" r="1.3" fill="#082117"/>
+      <circle cx="399" cy="246.5" r="1.3" fill="#082117"/>
+      <!-- cheek markings -->
+      <path d="M375 261 C380 265 385 268 390 269 C394 267 399 263 403 258" fill="none" stroke="#3f9c5e" stroke-width="1.5" opacity=".8"/>
+      <path d="M387 252 C386 260 385 268 386 276" fill="none" stroke="#1e6744" stroke-width="1.4" opacity=".8"/>
+      <g fill="#afff78" opacity=".7">
+        <circle cx="368" cy="236" r="1.2"/><circle cx="407" cy="235" r="1.2"/><circle cx="387" cy="214" r="1.4"/>
+      </g>
+    </g>
+
+    <!-- crimson sash -->
+    <g class="sash">
+      <!-- trailing tails behind wrap -->
+      <path d="M359 536 C318 546 283 570 250 603 C274 604 300 594 324 580 C306 606 293 635 287 668 C321 646 342 608 362 572 Z" fill="url(#sash-tail)" stroke="#4e0718" stroke-width="3"/>
+      <path d="M329 575 C306 589 281 600 259 600" fill="none" stroke="#f5485a" stroke-width="2.5" opacity=".65"/>
+      <path d="M333 604 C319 624 306 645 296 663" fill="none" stroke="#e43e52" stroke-width="2" opacity=".5"/>
+      <path d="M420 548 C465 562 507 592 538 632 C510 626 482 612 458 592 C473 622 481 654 478 687 C447 658 432 615 415 574 Z" fill="url(#sash-tail)" stroke="#4e0718" stroke-width="3"/>
+      <path d="M461 577 C486 597 510 616 527 626" fill="none" stroke="#f5485a" stroke-width="2.5" opacity=".6"/>
+      <path d="M446 611 C460 632 468 653 473 671" fill="none" stroke="#e43e52" stroke-width="2" opacity=".5"/>
+      <!-- waist wrap -->
+      <path d="M338 504 C373 522 424 529 469 512 C480 520 476 539 465 548 C427 561 383 565 344 551 C333 542 331 517 338 504 Z" fill="url(#sash)" stroke="#4c0717" stroke-width="4"/>
+      <!-- folds -->
+      <path d="M343 517 C381 535 424 540 466 526" fill="none" stroke="#ff8993" stroke-width="3" opacity=".75"/>
+      <path d="M345 537 C379 551 425 552 461 540" fill="none" stroke="#6c0b21" stroke-width="4" opacity=".85"/>
+      <path d="M365 513 C356 526 352 538 352 550" fill="none" stroke="#6c0b21" stroke-width="3" opacity=".85"/>
+      <path d="M439 515 C447 526 452 538 452 551" fill="none" stroke="#6c0b21" stroke-width="3" opacity=".85"/>
+      <!-- knot & hanging cloth -->
+      <path d="M359 520 C366 512 379 514 384 525 C382 552 366 577 345 594 C344 566 348 540 359 520 Z" fill="#c91838" stroke="#4c0717" stroke-width="3"/>
+      <path d="M367 528 C364 548 358 566 352 581" fill="none" stroke="#ff7b87" stroke-width="2.2" opacity=".8"/>
+      <!-- sash pins -->
+      <circle cx="459" cy="530" r="4.5" fill="#ffd88a" stroke="#5c3111" stroke-width="1.5"/>
+      <circle cx="459" cy="530" r="1.4" fill="#fff4c8"/>
+    </g>
+
+    <!-- faint rim light to separate creature from fog -->
+    <path d="M402 322 C430 335 458 344 479 362" fill="none" stroke="#b4ff77" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+    <path d="M273 417 C282 444 305 452 325 473" fill="none" stroke="#d1ff78" stroke-width="2.2" opacity=".7" stroke-linecap="round"/>
+  </g>
+
+  <!-- ===== MOSSY GATE-MOUNT ===== -->
+  <g class="mound" transform="translate(0 116)">
+    <!-- back rock -->
+    <path d="M94 980 C104 902 158 824 258 780 C322 751 414 753 490 785 C586 825 648 900 668 980 Z" fill="#03150f"/>
+    <!-- glowing moss bed -->
+    <path d="M138 980 C154 906 216 842 294 806 C342 784 414 789 470 817 C546 854 604 916 628 980 Z" fill="url(#moss)"/>
+    <!-- rock facets and moss tufts -->
+    <g fill="#0c4223" opacity=".85">
+      <path d="M143 980 C161 920 204 870 259 840 C247 885 250 934 274 980 Z"/>
+      <path d="M496 980 C474 913 494 856 540 842 C580 878 605 932 620 980 Z"/>
+      <path d="M326 980 C330 901 352 843 391 812 C431 843 454 905 461 980 Z"/>
+    </g>
+    <g fill="#9cf23a">
+      <path d="M227 858 C238 835 259 817 282 806 C301 797 318 793 337 793 C311 808 287 827 275 850 C258 850 241 853 227 858 Z"/>
+      <path d="M349 796 C367 779 393 776 414 781 C429 785 440 794 449 808 C423 797 398 797 371 808 Z"/>
+      <path d="M465 826 C489 839 509 861 520 889 C503 872 482 857 460 849 Z" opacity=".9"/>
+      <path d="M177 904 C187 880 205 858 228 843 C219 866 213 886 213 906 C201 903 189 902 177 904 Z"/>
+    </g>
+    <g fill="#e1ff7a" opacity=".85">
+      <path d="M268 823 C281 811 294 802 310 797 C301 809 293 820 288 833 Z"/>
+      <path d="M373 795 C384 787 396 786 408 788 C397 792 389 797 381 805 Z"/>
+      <path d="M402 834 C405 821 410 811 418 803 C420 817 419 829 416 842 Z"/>
+      <path d="M230 888 C233 872 238 860 246 850 C246 865 244 880 240 892 Z"/>
+    </g>
+    <g fill="#1f783c">
+      <path d="M196 841 C184 824 171 812 154 804 C161 824 173 842 190 855 Z"/>
+      <path d="M509 835 C523 815 541 802 562 795 C554 817 540 836 522 851 Z"/>
+      <path d="M334 806 C324 789 310 777 292 769 C298 790 311 808 327 821 Z"/>
+    </g>
+    <g fill="#a5ff50" opacity=".85">
+      <path d="M173 826 C160 811 144 800 122 792 C136 808 151 823 168 836 Z"/>
+      <path d="M542 812 C560 795 579 786 602 782 C588 799 573 815 556 828 Z"/>
+    </g>
+    <!-- tiny gate lanterns / mushrooms -->
+    <g stroke="#051b13" stroke-width="3" stroke-linejoin="round">
+      <path d="M171 882 C170 870 169 859 171 847 L175 847 C177 859 176 870 175 882 Z" fill="#d9ffc0"/>
+      <path d="M160 849 C163 833 180 833 184 849 C176 854 168 854 160 849 Z" fill="#a9ff67"/>
+      <path d="M519 889 C518 876 518 865 520 853 L524 853 C526 865 526 876 525 889 Z" fill="#d9ffc0"/>
+      <path d="M508 855 C512 839 531 839 535 855 C526 861 516 861 508 855 Z" fill="#9cf75e"/>
+      <path d="M578 932 C577 922 577 913 579 904 L582 904 C584 913 584 922 583 932 Z" fill="#d9ffc0"/>
+      <path d="M570 906 C573 894 588 894 591 906 C584 911 576 911 570 906 Z" fill="#b9ff6c"/>
+    </g>
+    <g fill="#e8ff9c" filter="url(#glow)" opacity=".75">
+      <circle cx="171" cy="843" r="9"/><circle cx="522" cy="849" r="8"/><circle cx="580" cy="901" r="6"/>
+    </g>
+
+    <!-- foreground wisps -->
+    <g fill="none" stroke="#a5ff78" stroke-opacity=".32" stroke-width="2" stroke-linecap="round">
+      <path d="M155 904 C171 892 184 888 199 885"/>
+      <path d="M156 912 C173 901 189 897 207 894"/>
+      <path d="M546 872 C527 865 511 863 496 862"/>
+      <path d="M550 881 C535 876 522 874 510 873"/>
+      <path d="M331 848 C336 832 344 821 354 813"/>
+    </g>
+  </g>
+
+  <!-- ===== ATMOSPHERE ===== -->
+  <g class="fog">
+    <ellipse cx="180" cy="905" rx="255" ry="44" fill="#9dff85" opacity=".17" filter="url(#fog)"/>
+    <ellipse cx="565" cy="932" rx="240" ry="38" fill="#9aff8a" opacity=".14" filter="url(#fog)"/>
+    <ellipse cx="370" cy="972" rx="360" ry="45" fill="#061b12" opacity=".75" filter="url(#fog)"/>
+    <ellipse cx="92" cy="582" rx="110" ry="30" fill="#6bff9f" opacity=".08" filter="url(#fog)"/>
+    <ellipse cx="675" cy="537" rx="110" ry="28" fill="#99ff85" opacity=".09" filter="url(#fog)"/>
+  </g>
+
+  <!-- drifting spores -->
+  <g fill="#d9ffa0">
+    <circle cx="111" cy="311" r="2" opacity=".7"/>
+    <circle cx="207" cy="234" r="1.4" opacity=".55"/>
+    <circle cx="267" cy="339" r="1.7" opacity=".75"/>
+    <circle cx="149" cy="473" r="1.2" opacity=".5"/>
+    <circle cx="608" cy="306" r="1.8" opacity=".7"/>
+    <circle cx="652" cy="441" r="1.3" opacity=".55"/>
+    <circle cx="566" cy="233" r="1.4" opacity=".6"/>
+    <circle cx="702" cy="645" r="1.7" opacity=".65"/>
+    <circle cx="120" cy="699" r="1.4" opacity=".55"/>
+    <circle cx="649" cy="707" r="1.2" opacity=".5"/>
+    <circle cx="190" cy="602" r="1.6" opacity=".55"/>
+    <circle cx="533" cy="139" r="1.2" opacity=".5"/>
+  </g>
+</svg>

@@ -1,0 +1,1141 @@
+/* ==========================================================================
+   ZEFIR — “Millennium Edition” (concept 01)
+   A classic Y2K corporate portal for zefir.treestats.net.
+
+   HOW THIS FILE IS ORGANISED
+   1. Theme tokens       — change the palette here.
+   2. Page base          — document shell, links, focus.
+   3. Site header        — utility bar, masthead, greenbar.
+   4. Site layout        — two-column grid: green promo rail + content.
+   5. Promo rail         — promos, calls to action, “Did you know?” panel.
+   6. Content column     — tabs, headings, sign-in status, servers, operators.
+   7. Footer             — site footer.
+   8. Responsive         — breakpoints 1160px, 940px, 680px, 410px.
+
+   This is the site's only stylesheet, so selectors are global.
+   Page links are root-relative and use the production site's routes.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. Theme tokens
+   ========================================================================== */
+
+:root {
+  /* Panel neutrals */
+  --win-face: #d4d0c8;
+  --win-face-line: #a9a79f;
+
+  /* Brand greens */
+  --win-green: #6dbf22;
+  --win-green-bright: #66be1b;
+  --win-green-pale: #f2f8ea;
+  --win-green-line: #b8d79a;
+  --win-green-deep: #1c5210;
+
+  /* Accents */
+  --win-yellow: #f0ce19;
+  --win-yellow-line: #b99a08;
+  --win-yellow-face: #f2d420;
+  --win-link: #0033cc;
+  --win-link-hover: #b00000;
+  --win-ink: #111;
+  --win-ink-soft: #222;
+  --win-muted: #4a4a4a;
+
+  /* The three emblem bands behind the Zefir figure, as on the masthead logo.
+     The figure artwork (zefir-nobg.png) is transparent, so every plate that
+     shows it lays these bands underneath. */
+  --win-band-light: #b4e475;
+  --win-band-mid: #69bc47;
+  --win-band-dark: #29782b;
+  --win-band-gap: #fbfdf0;
+
+  /* Warm paper used behind illustrations */
+  --win-paper: #f4efdc;
+  --win-forest-night: #041a12;
+  --win-terminal: #06140e;
+  --win-terminal-text: #d5ff91;
+
+  /* Type stacks */
+  --win-font-body: Verdana, Tahoma, "MS Sans Serif", Geneva, sans-serif;
+  --win-font-display: "Trebuchet MS", Tahoma, Verdana, sans-serif;
+  --win-font-mono: "DM Mono", "Courier New", monospace;
+}
+
+
+/* ==========================================================================
+   2. Page base
+   ========================================================================== */
+
+html {
+  background: #fff;
+}
+
+body,
+body *,
+body *::before,
+body *::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  color: var(--win-ink);
+  font-family: var(--win-font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  background: #fff;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: 8px 12px;
+  color: #fff;
+  background: #000;
+  font-weight: 700;
+}
+.skip:focus {
+  left: 12px;
+  top: 12px;
+}
+
+a {
+  color: var(--win-link);
+}
+a:hover {
+  color: var(--win-link-hover);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px dotted var(--win-ink);
+  outline-offset: 2px;
+}
+
+/* 3D Win98/Me bevel helpers, written out per component so colour schemes
+   can override individual edges without fighting shorthand. */
+
+
+/* ==========================================================================
+   3. Site header
+   ========================================================================== */
+
+/* Top black utility bar */
+.utility-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 25px;
+  padding: 4px 14px;
+  color: #fff;
+  background: #000;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.utility-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #d8eea8;
+  font-weight: 400;
+  letter-spacing: 0.15px;
+}
+.status-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #3a7312;
+  border-radius: 50%;
+  background: #8cf247;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.quick-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 2px;
+}
+.quick-links a {
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.quick-links a:hover {
+  color: #b8ff5b;
+  text-decoration: underline;
+}
+.quick-links a + a::before {
+  content: "|";
+  display: inline-block;
+  margin: 0 7px;
+  color: #8a8a8a;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+/* Masthead: logo left, treestats.net right */
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 82px;
+  padding: 7px 18px 7px 15px;
+  background: #fff;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #000;
+  text-decoration: none;
+}
+.brand:hover {
+  color: #000;
+}
+.brand-emblem {
+  display: block;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+}
+.brand-emblem img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.brand-name {
+  display: block;
+  color: #050505;
+  font-family: var(--win-font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -2.2px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-name:hover {
+  color: #050505;
+}
+.brand-online {
+  margin-left: 6px;
+  color: #5daa27;
+  font-size: 38px;
+  font-style: italic;
+  letter-spacing: -2.4px;
+  text-shadow: 0 1px 0 #d5eeae;
+}
+.brand-sub {
+  display: block;
+  margin-top: 5px;
+  color: #3b3b3b;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-sub a {
+  color: var(--win-green-deep);
+  text-decoration: underline;
+}
+.corporation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  color: var(--win-ink);
+  line-height: 1;
+}
+.corporation-name {
+  font-family: var(--win-font-display);
+  font-size: 26px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -1.1px;
+  white-space: nowrap;
+}
+.corporation-name sup {
+  position: relative;
+  top: -0.2em;
+  margin-left: 1px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.corporation-sub {
+  margin-top: 4px;
+  color: #5b5b5b;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+/* Green section bar */
+.greenbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  min-height: 31px;
+  padding: 6px 16px;
+  color: #fff;
+  background: var(--win-green);
+  border-top: 1px solid #95dd4b;
+  border-bottom: 1px solid #3f7e12;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+.greenbar a {
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.greenbar a:hover {
+  color: #163800;
+  text-decoration: underline;
+}
+.greenbar-pipe {
+  margin-right: -6px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.greenbar-note {
+  margin-left: auto;
+  color: #f1ffdd;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18px;
+  white-space: nowrap;
+}
+
+
+/* ==========================================================================
+   4. Site layout: promo rail + content column
+   ========================================================================== */
+
+.site-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 312px minmax(0, 1fr);
+  align-items: stretch;
+  background: #fff;
+}
+
+
+/* ==========================================================================
+   5. Left green promo rail
+   ========================================================================== */
+
+.promo-rail {
+  min-width: 0;
+  padding: 19px 12px 24px 14px;
+  color: #0b1f05;
+  background: var(--win-green-bright);
+  border-right: 1px solid #4c9710;
+}
+
+.promo {
+  margin: 0 0 20px;
+}
+.promo h2 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -1.35px;
+  text-shadow: 0 1.5px 0 rgba(19, 71, 3, 0.4);
+}
+.promo p {
+  margin: 0 0 9px;
+  color: #0c2406;
+  font-size: 12.5px;
+  line-height: 1.38;
+}
+.promo p a {
+  color: #0030b5;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.promo-first h2 {
+  font-size: 30px;
+}
+
+.rail-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  padding: 5px 9px 4px;
+  color: #071100;
+  background: #f4f0df;
+  border: 2px solid;
+  border-color: #fff #52643e #52643e #fff;
+  box-shadow: 2px 2px 0 rgba(13, 56, 3, 0.34);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.rail-cta:hover {
+  color: #000;
+  background: #fff9b8;
+}
+.rail-cta:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(13, 56, 3, 0.34);
+}
+
+/* Yellow “Did you know?” panel */
+.did-you-know {
+  position: relative;
+  margin: 25px 2px 0 10px;
+  padding: 22px 8px 9px 11px;
+  background: var(--win-yellow);
+  border: 2px solid var(--win-yellow-line);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #f8df58, 2px 2px 0 rgba(27, 66, 2, 0.28);
+}
+.dyk-label {
+  position: absolute;
+  top: 20px;
+  left: -17px;
+  padding: 6px 3px;
+  color: #2b1e00;
+  background: var(--win-yellow);
+  border: 2px solid var(--win-yellow-line);
+  border-right: 0;
+  border-radius: 5px 0 0 5px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.dyk-card {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+.dyk-copy {
+  flex: 1;
+  min-width: 0;
+}
+.dyk-card h3 {
+  margin: 0 0 4px;
+  color: #0a0a0a;
+  font-family: var(--win-font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+.dyk-card p {
+  margin: 0 0 5px;
+  color: #1d1600;
+  font-size: 11px;
+  line-height: 1.32;
+}
+.dyk-card strong {
+  font-weight: 800;
+}
+.dyk-card .dyk-small {
+  color: #58450a;
+  font-size: 9.5px;
+  font-style: italic;
+}
+/* The figure plate: the three emblem bands, stacked in even thirds with thin
+   pale seams, as on the masthead logo. The art is transparent, so the bands
+   show around the figure at any plate shape. */
+.dyk-figure,
+.feature-art-zefir {
+  background: linear-gradient(
+    to bottom,
+    var(--win-band-light) 0 calc(33.333% - 2px),
+    var(--win-band-gap) calc(33.333% - 2px) calc(33.333% + 2px),
+    var(--win-band-mid) calc(33.333% + 2px) calc(66.666% - 2px),
+    var(--win-band-gap) calc(66.666% - 2px) calc(66.666% + 2px),
+    var(--win-band-dark) calc(66.666% + 2px) 100%
+  );
+}
+.dyk-figure img,
+.feature-art-zefir img {
+  image-rendering: pixelated;
+}
+.dyk-figure {
+  display: block;
+  flex-shrink: 0;
+  width: 106px;
+  height: 137px;
+  margin-bottom: -4px;
+  overflow: hidden;
+  border: 2px solid #231d05;
+  box-shadow: 2px 2px 0 rgba(58, 42, 0, 0.38);
+  transform: rotate(1.6deg);
+}
+.dyk-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+
+/* ==========================================================================
+   6. Right white content column
+   ========================================================================== */
+
+.content-column {
+  min-width: 0;
+  padding: 13px 24px 22px 27px;
+  background: #fff;
+}
+
+/* Decorative radio-button tabs */
+.tab-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-bottom: 10px;
+  color: var(--win-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tab i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #343434;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0, #b9b9b9 38%, #6e6e6e 78%, #3d3d3d 100%);
+  box-shadow: 0 1px 0 #fff;
+}
+.tab.active i {
+  border-color: #235408;
+  background: radial-gradient(circle at 35% 30%, #f1ffd6 0, #9bdc53 32%, #4f9c1d 75%, #255a08 100%);
+}
+
+/* Page heading */
+.page-heading {
+  margin: 0 0 13px;
+}
+.page-heading h1 {
+  margin: 0;
+  color: #060606;
+  font-family: var(--win-font-display);
+  font-size: 33px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1.35px;
+}
+.page-heading h1 em {
+  margin-left: 4px;
+  color: #69b922;
+  font-style: italic;
+  text-shadow: 0 1px 0 #c4e99f;
+}
+.page-sub {
+  margin: 4px 0 0;
+  color: var(--win-muted);
+  font-size: 11px;
+}
+
+/* Sign-in status strip */
+.signin-strip {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 17px;
+  padding: 9px 10px;
+  background: var(--win-green-pale);
+  border: 1px solid var(--win-green-line);
+  border-left: 5px solid var(--win-green);
+}
+.signin-strip-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: #0a2518;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 2px #a8f062;
+  image-rendering: pixelated;
+}
+.pixel-badge {
+  color: #dcff86;
+  font: 800 23px/1 var(--win-font-mono);
+}
+.signin-strip-copy {
+  flex: 1;
+  min-width: 0;
+}
+.signin-strip h2 {
+  margin: 0 0 2px;
+  font-family: var(--win-font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.signin-strip p {
+  margin: 0;
+  color: #2d2d2d;
+  font-size: 11px;
+  line-height: 1.36;
+}
+
+/* Win98-style button (anchor) */
+.win-button {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 7px 13px;
+  color: var(--win-ink);
+  background: var(--win-face);
+  border: 2px solid;
+  border-color: #fff #555 #555 #fff;
+  box-shadow: 1px 1px 0 #000;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+}
+.win-button.primary {
+  background: var(--win-yellow-face);
+  border-color: #fffdb4 #7c6900 #7c6900 #fffdb4;
+  box-shadow: 1px 1px 0 #000;
+}
+.win-button:hover {
+  color: #000;
+  background: #fff9c2;
+}
+.win-button:active {
+  border-color: #555 #fff #fff #555;
+  box-shadow: none;
+  transform: translate(1px, 1px);
+}
+
+/* Section label */
+.section-kicker {
+  margin: 14px 0 12px;
+  padding-bottom: 4px;
+  color: var(--win-green-deep);
+  border-bottom: 3px solid var(--win-green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+
+/* Server feature rows */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+.feature-art {
+  display: block;
+  flex-shrink: 0;
+  width: 150px;
+  height: 125px;
+  overflow: hidden;
+  background: var(--win-paper);
+  border: 1px solid #4a4a4a;
+  box-shadow: 3px 3px 0 #ccc9be;
+}
+.feature-art:hover {
+  border-color: var(--win-link);
+  box-shadow: 3px 3px 0 #9db5e6;
+}
+.feature-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feature-art-gate {
+  background: var(--win-forest-night);
+}
+.feature-art-gate img {
+  object-position: 50% 30%;
+  transform: scale(1.03);
+}
+.feature-art-zefir img {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+.feature-copy {
+  min-width: 0;
+  padding-top: 1px;
+}
+.feature h3 {
+  margin: 0 0 3px;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.3px;
+}
+.feature h3 a {
+  color: var(--win-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.feature h3 a:hover {
+  color: #a50000;
+}
+.feature-meta {
+  margin: 0 0 6px;
+  color: #2b2b2b;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+.feature-meta code,
+.operator-copy code {
+  font-family: var(--win-font-mono);
+  font-size: 11px;
+}
+.online-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border: 1px solid #0b5f0b;
+  border-radius: 50%;
+  background: #24b91d;
+  box-shadow: 0 0 0 1px #d2efd0;
+  vertical-align: 0;
+}
+.feature-copy p {
+  margin: 0 0 5px;
+  color: var(--win-ink-soft);
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+.feature-copy .feature-links {
+  margin: 0;
+}
+.feature-links a {
+  color: var(--win-link);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* Operator box */
+.operator-box {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 13px;
+  margin-top: 22px;
+  padding: 11px;
+  background: #f2f6eb;
+  border: 1px solid #b6cd93;
+  border-top: 4px solid var(--win-green);
+}
+.operator-art {
+  width: 150px;
+  height: 188px;
+  overflow: hidden;
+  background: var(--win-forest-night);
+  border: 1px solid var(--win-ink);
+  box-shadow: 2px 2px 0 #c9d6b6;
+}
+.operator-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  transform: scale(1.05);
+}
+.operator-copy {
+  min-width: 0;
+}
+.operator-copy h2 {
+  margin: 0 0 4px;
+  font-family: var(--win-font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.55px;
+}
+.operator-copy p {
+  margin: 0 0 7px;
+  color: #242424;
+  font-size: 11px;
+  line-height: 1.42;
+}
+.operator-copy p a {
+  color: var(--win-link);
+  font-weight: 700;
+}
+.command-box {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  overflow-x: auto;
+  color: var(--win-terminal-text);
+  background: var(--win-terminal);
+  border: 1px solid #000;
+  border-left: 4px solid var(--win-green);
+  font: 11px/1.5 var(--win-font-mono);
+}
+.operator-copy .key-line {
+  display: block;
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--win-ink);
+  background: #fff;
+  border: 1px dashed #6a7b59;
+  font: 10.5px/1.45 var(--win-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.experiment-note {
+  margin: 17px 0 0;
+  padding: 7px 9px;
+  color: #3f3f3f;
+  background: #fafafa;
+  border-top: 1px solid #d5d5d5;
+  border-bottom: 1px solid #d5d5d5;
+  font-size: 10.5px;
+  line-height: 1.42;
+}
+
+
+/* ==========================================================================
+   7. Site footer
+   ========================================================================== */
+
+.site-footer {
+  margin-top: auto;
+  padding: 12px 16px 11px;
+  color: #333;
+  background: #e7e6df;
+  border-top: 1px solid var(--win-face-line);
+  border-bottom: 1px solid #9a9890;
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer a {
+  color: var(--win-link);
+  font-weight: 700;
+}
+.site-footer .footer-fine {
+  margin-top: 2px;
+  color: #686868;
+  font-size: 9.5px;
+}
+
+
+/* ==========================================================================
+   8. Responsive
+   ========================================================================== */
+
+@media (max-width: 1160px) {
+  .site-layout {
+    grid-template-columns: 282px minmax(0, 1fr);
+  }
+  .content-column {
+    padding-right: 18px;
+    padding-left: 22px;
+  }
+  .feature-art {
+    width: 132px;
+    height: 122px;
+  }
+  .dyk-figure {
+    width: 95px;
+    height: 127px;
+  }
+  .brand-name {
+    font-size: 36px;
+  }
+  .brand-online {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 940px) {
+  .site-layout {
+    display: block;
+  }
+  .promo-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 22px;
+    padding: 22px 18px;
+    border-right: 0;
+    border-bottom: 1px solid #4c9710;
+  }
+  .promo {
+    margin: 0;
+  }
+  .promo h2,
+  .promo-first h2 {
+    font-size: 26px;
+  }
+  .did-you-know {
+    grid-column: 1 / -1;
+    margin: 4px 0 0 10px;
+  }
+  .dyk-card {
+    align-items: center;
+    gap: 18px;
+  }
+  .dyk-copy {
+    max-width: 60ch;
+  }
+  .dyk-figure {
+    width: 112px;
+    height: 145px;
+    margin-left: auto;
+  }
+  .feature-art {
+    width: 158px;
+    height: 134px;
+  }
+  .operator-art {
+    height: 200px;
+  }
+}
+
+@media (max-width: 680px) {
+  .utility-bar {
+    padding: 6px 12px;
+  }
+  .utility-tag {
+    display: none;
+  }
+  .quick-links {
+    justify-content: flex-start;
+    margin-left: auto;
+  }
+  .quick-links a + a::before {
+    margin: 0 6px;
+  }
+  .masthead {
+    gap: 10px;
+    min-height: 68px;
+    padding: 9px 12px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-emblem {
+    width: 46px;
+    height: 46px;
+  }
+  .brand-name {
+    font-size: 30px;
+    letter-spacing: -1.6px;
+  }
+  .brand-online {
+    margin-left: 4px;
+    font-size: 28px;
+    letter-spacing: -1.8px;
+  }
+  .brand-sub {
+    margin-top: 4px;
+    font-size: 7.3px;
+    line-height: 1.3;
+    letter-spacing: 0.15px;
+    white-space: normal;
+  }
+  .corporation-name {
+    font-size: 18px;
+    letter-spacing: -0.6px;
+  }
+  .corporation-name sup {
+    font-size: 7px;
+  }
+  .corporation-sub {
+    display: none;
+  }
+  .greenbar {
+    flex-wrap: nowrap;
+    gap: 0 12px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .greenbar::-webkit-scrollbar {
+    display: none;
+  }
+  .greenbar-note {
+    display: none;
+  }
+  .promo-rail {
+    display: block;
+    padding: 18px 14px 22px;
+  }
+  .promo {
+    margin: 0 0 20px;
+  }
+  .promo h2,
+  .promo-first h2 {
+    font-size: 28px;
+  }
+  .promo p {
+    font-size: 13px;
+  }
+  .did-you-know {
+    margin: 26px 2px 0 10px;
+    padding: 22px 10px 10px 12px;
+  }
+  .dyk-card {
+    align-items: flex-end;
+    gap: 9px;
+  }
+  .dyk-copy {
+    max-width: none;
+  }
+  .dyk-figure {
+    width: 100px;
+    height: 135px;
+    margin-left: 0;
+  }
+  .content-column {
+    padding: 14px 14px 22px;
+  }
+  .tab-row {
+    gap: 6px 14px;
+    font-size: 10px;
+  }
+  .page-heading h1 {
+    font-size: 29px;
+  }
+  .signin-strip {
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 10px;
+  }
+  .signin-strip-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .signin-strip-copy {
+    flex: 1 1 calc(100% - 54px);
+  }
+  .win-button {
+    margin-left: 0;
+    padding: 8px 14px;
+  }
+  .feature {
+    gap: 11px;
+  }
+  .feature-art {
+    width: 110px;
+    height: 122px;
+  }
+  .feature h3 {
+    font-size: 15px;
+  }
+  .feature-copy p {
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+  .feature-meta {
+    font-size: 10px;
+  }
+  .operator-box {
+    grid-template-columns: 1fr;
+    gap: 11px;
+    padding: 10px;
+  }
+  .operator-art {
+    width: 100%;
+    height: 155px;
+  }
+  .operator-art img {
+    object-position: 50% 28%;
+  }
+  .operator-copy h2 {
+    font-size: 20px;
+  }
+  .operator-copy p {
+    font-size: 11.5px;
+  }
+  .site-footer {
+    padding: 13px 12px;
+  }
+}
+
+@media (max-width: 410px) {
+  .corporation {
+    display: none;
+  }
+  .brand-name {
+    font-size: 31px;
+  }
+  .brand-online {
+    font-size: 29px;
+  }
+  .feature-art {
+    width: 96px;
+    height: 116px;
+  }
+  .feature h3 {
+    font-size: 14px;
+  }
+  .dyk-figure {
+    width: 88px;
+    height: 122px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Deliberate accessibility escape hatch: overrides every animation. */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

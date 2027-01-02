@@ -249,6 +249,30 @@ async fn get(service: &Router, path: &str, cookie: &str) -> Answer {
     send(service, request.body(Body::empty()).unwrap()).await
 }
 
+/// For assets such as fonts, whose bodies aren't UTF-8.
+async fn get_bytes(service: &Router, path: &str) -> (StatusCode, HashMap<String, String>, Vec<u8>) {
+    let request = Request::get(path);
+    let answer = service
+        .clone()
+        .oneshot(request.body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = answer.status();
+    let headers = answer
+        .headers()
+        .iter()
+        .map(|(name, value)| (name.to_string(), value.to_str().unwrap().into()))
+        .collect();
+    let body = answer
+        .into_body()
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes()
+        .to_vec();
+    (status, headers, body)
+}
+
 fn query() -> String {
     let challenge = Base64UrlUnpadded::encode_string(&Sha256::digest(SECRET));
     format!("port=5555&challenge={challenge}")
@@ -309,7 +333,7 @@ async fn the_sign_in_form_offers_handle_suggestions() {
         policy.contains("connect-src https://typeahead.waow.tech"),
         "{policy}"
     );
-    assert!(policy.contains("img-src https:"), "{policy}");
+    assert!(policy.contains("img-src 'self' https:"), "{policy}");
     let script = get(&service, "/typeahead.js", "").await;
     assert_eq!(script.status, StatusCode::OK, "{}", script.body);
     assert!(
@@ -325,8 +349,47 @@ async fn the_sign_in_form_offers_handle_suggestions() {
     assert_eq!(home.status, StatusCode::OK);
     assert_eq!(
         home.headers["content-security-policy"],
-        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+        "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'"
     );
+
+    // The shell's art and type are local, with the right content types.
+    for (path, kind) in [
+        ("/assets/zefir-gate.svg", "image/svg+xml"),
+        ("/assets/zefir-nobg.png", "image/png"),
+        ("/assets/logo.png", "image/png"),
+        ("/assets/fonts/dm-mono-normal-400.woff2", "font/woff2"),
+        ("/assets/fonts/dm-mono-normal-500.woff2", "font/woff2"),
+    ] {
+        let (status, headers, body) = get_bytes(&service, path).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        assert!(
+            headers["content-type"].starts_with(kind),
+            "{path}: {}",
+            headers["content-type"]
+        );
+        assert!(!body.is_empty(), "{path}");
+    }
+
+    // The masthead emblem and favicon are the logo PNG.
+    assert!(
+        home.body
+            .contains(r#"<link rel="icon" type="image/png" href="/assets/logo.png">"#),
+        "{}",
+        home.body
+    );
+    assert!(
+        home.body.contains(r#"<img src="/assets/logo.png""#),
+        "{}",
+        home.body
+    );
+
+    // The Zefir figure is the transparent PNG, over the emblem bands.
+    assert!(
+        home.body.contains(r#"src="/assets/zefir-nobg.png""#),
+        "{}",
+        home.body
+    );
+    assert!(!home.body.contains("zefir-mask.svg"), "{}", home.body);
 }
 
 #[tokio::test]
@@ -654,7 +717,7 @@ async fn a_sheet_is_published_if_the_player_allowed_it() {
     ] {
         assert!(page.body.contains(text), "{text}: {}", page.body);
     }
-    assert!(!page.body.contains("<b>"));
+    assert!(!page.body.contains("Bob <b>"), "{}", page.body);
 
     // Anyone can send one again, as they're public. That must not use up the grant, or bring
     // back a record that the player deleted.
@@ -1074,7 +1137,8 @@ async fn the_site_says_if_someone_was_not_signed_in() {
     let service = service();
     let page = get(&service, "/sign-in", "").await;
     assert_eq!(page.status, StatusCode::OK, "{}", page.body);
-    assert!(!page.body.contains("launcher") && !page.body.contains("elsewhere"));
+    assert!(!page.body.contains("Your launcher can then log in"));
+    assert!(!page.body.contains("elsewhere"));
     begin_with(&service, "handle=bob.example.org".into()).await;
     let refused = "/callback?state=state&error=access_denied";
     let back = get(&service, refused, "__Host-login=state").await;
