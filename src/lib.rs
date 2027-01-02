@@ -108,6 +108,7 @@ pub fn router<S: SignIn>(app: App<S>) -> Router {
             post(publishing::take_report::<S>).layer(DefaultBodyLimit::max(publishing::MAX_BYTES)),
         )
         .route("/client-metadata.json", get(metadata::<S>))
+        .route("/typeahead.js", get(typeahead_js))
         .route("/sign-in", get(ask).post(begin::<S>))
         .route("/callback", get(callback::<S>))
         .route(
@@ -130,12 +131,12 @@ pub fn router<S: SignIn>(app: App<S>) -> Router {
         .with_state(Arc::new(app))
 }
 
-/// No scripts, no frames, and nothing for others in the addresses.
+/// No foreign scripts, no frames, and nothing for others in the addresses.
 async fn protect(mut response: Response) -> Response {
     for (name, value) in [
         (
             header::CONTENT_SECURITY_POLICY,
-            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://typeahead.waow.tech; img-src https:; base-uri 'none'; frame-ancestors 'none'",
         ),
         (header::REFERRER_POLICY, "no-referrer"),
         (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
@@ -149,6 +150,15 @@ async fn protect(mut response: Response) -> Response {
 
 pub(crate) fn error(status: StatusCode, text: &str) -> Response {
     (status, Html(pages::error(text))).into_response()
+}
+
+/// Handle suggestions for the sign-in form. They're optional; the form works without them.
+async fn typeahead_js() -> Response {
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_str!("typeahead.js"),
+    )
+        .into_response()
 }
 
 /// What's known about a server.

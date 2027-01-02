@@ -49,6 +49,15 @@ select {{ font: inherit; }}
 input {{ width: 100%; margin: .25rem 0 1rem; }}
 input[type=checkbox] {{ width: auto; margin: 0 .5rem 0 0; }}
 label.box {{ font-weight: 400; margin: 0 0 1rem; }}
+.picker {{ position: relative; }}
+.suggestions {{ list-style: none; margin: -.75rem 0 1rem; padding: .25rem 0; border: 1px solid #8884; border-radius: .25rem; max-height: 16rem; overflow-y: auto; }}
+.suggestions li {{ display: flex; gap: .5rem; align-items: center; padding: .4rem .75rem; cursor: pointer; }}
+.suggestions li:hover, .suggestions li[aria-selected="true"] {{ background: #8882; }}
+.suggestion-avatar {{ display: grid; flex: 0 0 2rem; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; overflow: hidden; background: #8882; font-size: .875rem; font-weight: 600; }}
+.suggestion-avatar img {{ display: block; width: 100%; height: 100%; object-fit: cover; }}
+.suggestion-handle {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.suggestion-name {{ margin-left: auto; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+#handle-status {{ margin: -.5rem 0 1rem; opacity: .8; }}
 output {{ display: block; font: 700 2rem/1.5 ui-monospace, monospace; letter-spacing: .1em; }}
 code {{ overflow-wrap: anywhere; }}
 table {{ border-collapse: collapse; width: 100%; }}
@@ -523,10 +532,15 @@ pub fn sign_in(
     let body = format!(
         r#"{why}{error}<form method="post" action="/sign-in">
 {hidden}<label for="handle">Your handle</label>
-<input id="handle" name="handle" value="{handle}" placeholder="you.bsky.social" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+<div class="picker">
+<input id="handle" name="handle" value="{handle}" placeholder="you.bsky.social" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="handle-suggestions" aria-describedby="handle-status">
+<ul id="handle-suggestions" class="suggestions" role="listbox" aria-label="Handle suggestions" hidden></ul>
+<p id="handle-status" aria-live="polite" hidden></p>
+</div>
 {elsewhere}<label class="box"><input type="checkbox" name="publish" value="true"{publish}>Keep my characters in my account, and show the public ones here</label>
 <button>Sign in</button>
 </form>
+<script src="/typeahead.js" defer></script>
 <p>You sign in at your own provider. This site never sees your password. It learns who you are, and the operators of servers that you play on can see that too.</p>
 <p>With the tick, your provider asks if this site can write records of your characters, both public and private ones. New characters are <b>public</b> unless you choose something else on <a href="/account">your characters' page</a>: everyone can see which ones are yours, and roughly when you last played.</p>
 <p>Without it, this site stops writing and showing them. The records at your provider stay until you delete them.</p>"#

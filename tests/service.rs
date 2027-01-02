@@ -294,6 +294,34 @@ async fn ask_ticket(service: &Router, session: &str, wanted: Value) -> Answer {
 }
 
 #[tokio::test]
+async fn the_sign_in_form_offers_handle_suggestions() {
+    let service = service();
+    let page = get(&service, "/sign-in", "").await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(
+        page.body
+            .contains(r#"<script src="/typeahead.js" defer></script>"#)
+    );
+    assert!(page.body.contains(r#"aria-controls="handle-suggestions""#));
+    let policy = &page.headers["content-security-policy"];
+    assert!(policy.contains("script-src 'self'"), "{policy}");
+    assert!(
+        policy.contains("connect-src https://typeahead.waow.tech"),
+        "{policy}"
+    );
+    assert!(policy.contains("img-src https:"), "{policy}");
+    let script = get(&service, "/typeahead.js", "").await;
+    assert_eq!(script.status, StatusCode::OK, "{}", script.body);
+    assert!(
+        script.headers["content-type"].starts_with("text/javascript"),
+        "{}",
+        script.headers["content-type"]
+    );
+    assert!(script.body.contains("typeahead.waow.tech"));
+    assert!(script.body.contains("suggestion-avatar"));
+}
+
+#[tokio::test]
 async fn a_launcher_gets_a_session_for_whoever_signed_in() {
     let service = service();
     let page = get(&service, &format!("/sign-in?{}", query()), "").await;
